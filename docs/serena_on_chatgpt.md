@@ -1,19 +1,18 @@
+# MCPOとCloudflare Tunnelを介してSerena MCPサーバーをChatGPTに接続する
 
-# Connecting Serena MCP Server to ChatGPT via MCPO & Cloudflare Tunnel
+このガイドでは、**ローカルで実行されているSerena MCPサーバー**（MCPOを利用）を**Cloudflare Tunnel**を使用してインターネットに公開し、それを**ツールアクセスを持つカスタムGPTとしてChatGPT**に接続する方法を説明します。
 
-This guide explains how to expose a **locally running Serena MCP server** (powered by MCPO) to the internet using **Cloudflare Tunnel**, and how to connect it to **ChatGPT as a Custom GPT with tool access**.
-
-Once configured, ChatGPT becomes a powerful **coding agent** with direct access to your codebase, shell, and file system — so **read the security notes carefully**.
+設定が完了すると、ChatGPTはあなたのコードベース、シェル、ファイルシステムに直接アクセスできる強力な**コーディングエージェント**になります — ですから**セキュリティに関する注意をよくお読みください**。
 
 ---
-## Prerequisites
+## 前提条件
 
-Make sure you have [uv](https://docs.astral.sh/uv/getting-started/installation/) 
-and [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) installed.
+[uv](https://docs.astral.sh/uv/getting-started/installation/)と
+[cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)がインストールされていることを確認してください。
 
-## 1. Start the Serena MCP Server via MCPO
+## 1. MCPO経由でSerena MCPサーバーを起動する
 
-Run the following command to launch Serena as http server (assuming port 8000):
+次のコマンドを実行して、Serenaをhttpサーバーとして起動します（ポート8000を想定）：
 
 ```bash
 uvx mcpo --port 8000 --api-key <YOUR_SECRET_KEY> -- \
@@ -21,11 +20,11 @@ uvx mcpo --port 8000 --api-key <YOUR_SECRET_KEY> -- \
   serena start-mcp-server --context chatgpt --project $(pwd)
 ```
 
-- `--api-key` is required to secure the server.
-- `--project` should point to the root of your codebase.
+- `--api-key`はサーバーを保護するために必要です。
+- `--project`はコードベースのルートを指す必要があります。
 
-You can also use other options, and you don't have to pass `--project` if you want to work on multiple projects
-or want to activate it later. See 
+他のオプションも使用でき、複数のプロジェクトで作業したい場合や
+後でアクティブにしたい場合は`--project`を渡す必要はありません。参照してください
 
 ```shell
 uvx --from git+https://github.com/oraios/serena serena start-mcp-server --help
@@ -33,55 +32,55 @@ uvx --from git+https://github.com/oraios/serena serena start-mcp-server --help
 
 ---
 
-## 2. Expose the Server Using Cloudflare Tunnel
+## 2. Cloudflare Tunnelを使用してサーバーを公開する
 
-Run:
+実行：
 
 ```bash
 cloudflared tunnel --url http://localhost:8000
 ```
 
-This will give you a **public HTTPS URL** like:
+これにより、次のような**公開HTTPS URL**が得られます：
 
 ```
 https://serena-agent-tunnel.trycloudflare.com
 ```
 
-Your server is now securely exposed to the internet.
+これで、サーバーは安全にインターネットに公開されました。
 
 ---
 
-## 3. Connect It to ChatGPT (Custom GPT)
+## 3. ChatGPT（カスタムGPT）に接続する
 
-### Steps:
+### 手順：
 
-1. Go to [ChatGPT → Explore GPTs → Create](https://chat.openai.com/gpts/editor)
-2. During setup, click **“Add APIs”**
-3. Set up **API Key authentication** with the auth type as **Bearer** and enter the api key you used to start the MCPO server.
-4. In the **Schema** section, click on **import from URL** and paste `<cloudflared_url>/openapi.json` with the URL you got from the previous step.
-5. Add the following line to the top of the imported JSON schema:
+1. [ChatGPT → GPTを探す → 作成](https://chat.openai.com/gpts/editor)に移動します
+2. セットアップ中に、**「APIを追加」**をクリックします
+3. 認証タイプを**Bearer**として**APIキー認証**を設定し、MCPOサーバーを起動するために使用したAPIキーを入力します。
+4. **スキーマ**セクションで、**URLからインポート**をクリックし、前のステップで取得したURLで`<cloudflared_url>/openapi.json`を貼り付けます。
+5. インポートされたJSONスキーマの先頭に次の行を追加します：
     ```
      "servers": ["url": "<cloudflared_url>"],
     ```
-   **Important**: don't include a trailing slash at the end of the URL!
+   **重要**：URLの末尾にスラッシュを含めないでください！
 
-ChatGPT will read the schema and create functions automatically.
+ChatGPTはスキーマを読み取り、自動的に関数を作成します。
 
 ---
 
-## Security Warning — Read Carefully
+## セキュリティ警告 — よくお読みください
 
-Depending on your configuration and enabled tools, Serena's MCP server may:
-- Execute **arbitrary shell commands**
-- Read, write, and modify **files in your codebase**
+設定と有効になっているツールによっては、SerenaのMCPサーバーは次のことを行う可能性があります：
+- **任意のシェルコマンド**を実行する
+- **コードベース内のファイル**を読み取り、書き込み、変更する
 
-This gives ChatGPT the same powers as a remote developer on your machine.
+これにより、ChatGPTはあなたのマシン上のリモート開発者と同じ権限を持ちます。
 
-### ⚠️ Key Rules:
-- **NEVER expose your API key**
-- **Only expose this server when needed**, and monitor its use.
+### ⚠️ 主要なルール：
+- **APIキーを絶対に公開しないでください**
+- **必要な場合にのみこのサーバーを公開し**、その使用を監視してください。
 
-In your project’s `.serena/project.yml` or global config, you can disable tools like:
+プロジェクトの`.serena/project.yml`またはグローバル設定で、次のようなツールを無効にできます：
 
 ```yaml
 excluded_tools:
@@ -90,13 +89,13 @@ excluded_tools:
 read_only: true
 ```
 
-This is strongly recommended if you want a read-only or safer agent.
+読み取り専用またはより安全なエージェントが必要な場合は、これを強くお勧めします。
 
 
 ---
 
-## Final Thoughts
+## 最後に
 
-With this setup, ChatGPT becomes a coding assistant **running on your local code** — able to index, search, edit, and even run shell commands depending on your configuration.
+この設定により、ChatGPTは**ローカルコード上で実行される**コーディングアシスタントになり、設定に応じてインデックス作成、検索、編集、さらにはシェルコマンドの実行まで可能になります。
 
-Use responsibly, and keep security in mind.
+責任を持って使用し、セキュリティを念頭に置いてください。

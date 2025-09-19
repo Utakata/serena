@@ -3,16 +3,15 @@
   <img src="resources/serena-logo-dark-mode.svg#gh-dark-mode-only" style="width:500px">
 </p>
 
-* :rocket: Serena is a powerful **coding agent toolkit** capable of turning an LLM into a fully-featured agent that works **directly on your codebase**.
-  Unlike most other tools, it is not tied to an LLM, framework or an interface, making it easy to use it in a variety of ways.
-* :wrench: Serena provides essential **semantic code retrieval and editing tools** that are akin to an IDE's capabilities, extracting code entities at the symbol level and exploiting relational structure. When combined with an existing coding agent, these tools greatly enhance (token) efficiency.
-* :free: Serena is **free & open-source**, enhancing the capabilities of LLMs you already have access to free of charge.
+* :rocket: Serenaは、LLMを**あなたのコードベースで直接**動作するフル機能のエージェントに変えることができる、強力な**コーディングエージェントツールキット**です。
+  他の多くのツールとは異なり、特定のLLM、フレームワーク、インターフェースに縛られていないため、さまざまな方法で簡単に使用できます。
+* :wrench: Serenaは、IDEの能力に似た、不可欠な**セマンティックコード検索・編集ツール**を提供します。シンボルレベルでコードエンティティを抽出し、関係構造を活用します。既存のコーディングエージェントと組み合わせることで、これらのツールは（トークン）効率を大幅に向上させます。
+* :free: Serenaは**無料でオープンソース**であり、すでにお持ちのLLMの能力を無料で強化します。
 
-You can think of Serena as providing IDE-like tools to your LLM/coding agent. With it, the agent no longer needs to read entire
-files, perform grep-like searches or string replacements to find and edit the right code. Instead, it can use code centered tools like `find_symbol`, `find_referencing_symbols` and `insert_after_symbol`.
+Serenaは、あなたのLLM/コーディングエージェントにIDEのようなツールを提供すると考えることができます。これがあれば、エージェントはもはやファイル全体を読んだり、grepのような検索や文字列置換を行って適切なコードを見つけて編集したりする必要はありません。代わりに、`find_symbol`、`find_referencing_symbols`、`insert_after_symbol`のようなコード中心のツールを使用できます。
 
 <p align="center">
-  <em>Serena is under active development! See the latest updates, upcoming features, and lessons learned to stay up to date.</em>
+  <em>Serenaは活発に開発中です！最新のアップデート、今後の機能、そして学んだ教訓をご覧になり、常に最新情報を入手してください。</em>
 </p>
 
 <p align="center">
@@ -27,371 +26,360 @@ files, perform grep-like searches or string replacements to find and edit the ri
   </a>
 </p>
 
-### LLM Integration
+### LLMインテグレーション
 
-Serena provides the necessary [tools](#list-of-tools) for coding workflows, but an LLM is required to do the actual work,
-orchestrating tool use.
+Serenaはコーディングワークフローに必要な[ツール](#list-of-tools)を提供しますが、実際の作業を行い、ツールの使用を調整するにはLLMが必要です。
 
-For example, **supercharge the performance of Claude Code** with a [one-line shell command](#claude-code).
+例えば、[一行のシェルコマンド](#claude-code)で**Claude Codeのパフォーマンスを大幅に向上**させることができます。
 
-In general, Serena can be integrated with an LLM in several ways:
+一般的に、Serenaはいくつかの方法でLLMと統合できます：
 
-* by using the **model context protocol (MCP)**.
-  Serena provides an MCP server which integrates with
-    * Claude Code and Claude Desktop,
-    * Terminal-based clients like Codex, Gemini-CLI, Qwen3-Coder, rovodev, OpenHands CLI and others,
-    * IDEs like VSCode, Cursor or IntelliJ,
-    * Extensions like Cline or Roo Code
-    * Local clients like [OpenWebUI](https://docs.openwebui.com/openapi-servers/mcp), [Jan](https://jan.ai/docs/mcp-examples/browser/browserbase#enable-mcp), [Agno](https://docs.agno.com/introduction/playground) and others
-* by using [mcpo to connect it to ChatGPT](docs/serena_on_chatgpt.md) or other clients that don't support MCP but do support tool calling via OpenAPI.
-* by incorporating Serena's tools into an agent framework of your choice, as illustrated [here](docs/custom_agent.md).
-  Serena's tool implementation is decoupled from the framework-specific code and can thus easily be adapted to any agent framework.
+* **モデルコンテキストプロトコル（MCP）**を使用する。
+  SerenaはMCPサーバーを提供し、以下と統合します：
+    * Claude CodeおよびClaude Desktop
+    * Codex、Gemini-CLI、Qwen3-Coder、rovodev、OpenHands CLIなどのターミナルベースのクライアント
+    * VSCode、Cursor、IntelliJなどのIDE
+    * ClineやRoo Codeなどの拡張機能
+    * [OpenWebUI](https://docs.openwebui.com/openapi-servers/mcp)、[Jan](https://jan.ai/docs/mcp-examples/browser/browserbase#enable-mcp)、[Agno](https://docs.agno.com/introduction/playground)などのローカルクライアント
+* [mcpoを使用してChatGPT](docs/serena_on_chatgpt.md)や、MCPをサポートしていないがOpenAPI経由でのツール呼び出しをサポートしている他のクライアントに接続する。
+* [こちら](docs/custom_agent.md)で示されているように、Serenaのツールをお好みのエージェントフレームワークに組み込む。
+  Serenaのツール実装はフレームワーク固有のコードから切り離されているため、どんなエージェントフレームワークにも簡単に適応できます。
 
-### Serena in Action
+### Serenaの動作例
 
-#### Demonstration 1: Efficient Operation in Claude Code
+#### デモンストレーション1：Claude Codeでの効率的な操作
 
-A demonstration of Serena efficiently retrieving and editing code within Claude Code, thereby saving tokens and time. Efficient operations are not only useful for saving costs, but also for generally improving the generated code's quality. This effect may be less pronounced in very small projects, but often becomes of crucial importance in larger ones.
+Claude Code内でSerenaが効率的にコードを取得・編集し、トークンと時間を節約するデモンストレーションです。効率的な操作はコスト削減に役立つだけでなく、生成されるコードの品質を全体的に向上させます。この効果は非常に小規模なプロジェクトではそれほど顕著ではないかもしれませんが、大規模なプロジェクトではしばしば極めて重要になります。
 
 https://github.com/user-attachments/assets/ab78ebe0-f77d-43cc-879a-cc399efefd87
 
-#### Demonstration 2: Serena in Claude Desktop
+#### デモンストレーション2：Claude DesktopでのSerena
 
-A demonstration of Serena implementing a small feature for itself (a better log GUI) with Claude Desktop.
-Note how Serena's tools enable Claude to find and edit the right symbols.
+Claude Desktopを使用して、Serenaが自身のために小さな機能（より良いログGUI）を実装するデモンストレーションです。
+SerenaのツールがClaudeに適切なシンボルを見つけて編集させる様子に注目してください。
 
 https://github.com/user-attachments/assets/6eaa9aa1-610d-4723-a2d6-bf1e487ba753
 
-### Programming Language Support & Semantic Analysis Capabilities
+### プログラミング言語サポートとセマンティック分析能力
 
-Serena's semantic code analysis capabilities build on **language servers** using the widely implemented
-language server protocol (LSP). The LSP provides a set of versatile code querying
-and editing functionalities based on symbolic understanding of the code.
-Equipped with these capabilities, Serena discovers and edits code just like a seasoned developer
-making use of an IDE's capabilities would.
-Serena can efficiently find the right context and do the right thing even in very large and
-complex projects! So not only is it free and open-source, it frequently achieves better results
-than existing solutions that charge a premium.
+Serenaのセマンティックコード分析能力は、広く実装されている
+言語サーバープロトコル（LSP）を使用した**言語サーバー**に基づいています。LSPは、コードのシンボリックな理解に基づいた、多機能なコードクエリ
+および編集機能のセットを提供します。
+これらの能力を備えたSerenaは、熟練した開発者が
+IDEの能力を駆使するのと同じように、コードを発見し編集します。
+Serenaは、非常に大規模で複雑なプロジェクトでも、効率的に適切なコンテキストを見つけ、正しいことを行うことができます！そのため、無料でオープンソースであるだけでなく、しばしばプレミアム料金を請求する既存のソリューションよりも優れた結果を達成します。
 
-Language servers provide support for a wide range of programming languages.
-With Serena, we provide direct, out-of-the-box support for:
+言語サーバーは、幅広いプログラミング言語をサポートしています。
+Serenaでは、以下の言語をすぐに使用できるように直接サポートしています：
 
   * Python
   * TypeScript/Javascript
-  * PHP (uses Intelephense LSP; set `INTELEPHENSE_LICENSE_KEY` environment variable for premium features)
-  * Go (requires installation of gopls)
-  * R (requires installation of the `languageserver` R package)
-  * Rust (requires [rustup](https://rustup.rs/) - uses rust-analyzer from your toolchain)
-  * C/C++ (you may experience issues with finding references, we are working on it)
-  * Zig (requires installation of ZLS - Zig Language Server)
+  * PHP（Intelephense LSPを使用。プレミアム機能を利用するには`INTELEPHENSE_LICENSE_KEY`環境変数を設定）
+  * Go（goplsのインストールが必要）
+  * R（`languageserver` Rパッケージのインストールが必要）
+  * Rust（[rustup](https://rustup.rs/)が必要。ツールチェーンのrust-analyzerを使用）
+  * C/C++（リファレンスの検索で問題が発生する可能性があります。現在対応中です）
+  * Zig（ZLS - Zig Language Serverのインストールが必要）
   * C#
-  * Ruby (by default, uses [ruby-lsp](https://github.com/Shopify/ruby-lsp), specify ruby_solargraph as your language to use the previous solargraph based implementation)
+  * Ruby（デフォルトでは[ruby-lsp](https://github.com/Shopify/ruby-lsp)を使用。以前のsolargraphベースの実装を使用するには`ruby_solargraph`を言語として指定）
   * Swift
-  * Kotlin (uses the pre-alpha [official kotlin LS](https://github.com/Kotlin/kotlin-lsp), some issues may appear)
-  * Java (_Note_: startup is slow, initial startup especially so. There may be issues with java on macos and linux, we are working on it.)
+  * Kotlin（プレアルファ版の[公式kotlin LS](https://github.com/Kotlin/kotlin-lsp)を使用。問題が発生する可能性があります）
+  * Java（_注意_：起動が遅く、特に初回起動は遅いです。macOSおよびLinuxでのJavaに問題がある可能性があり、現在対応中です。）
   * Clojure
   * Dart
   * Bash
-  * Lua (automatically downloads lua-language-server if not installed)
-  * Nix (requires nixd installation)
-  * Elixir (requires installation of NextLS and Elixir; **Windows not supported**)
-  * Erlang (requires installation of beam and [erlang_ls](https://github.com/erlang-ls/erlang_ls), experimental, might be slow or hang)
+  * Lua（lua-language-serverがインストールされていない場合、自動的にダウンロード）
+  * Nix（nixdのインストールが必要）
+  * Elixir（NextLSとElixirのインストールが必要。**Windowsは非対応**）
+  * Erlang（beamと[erlang_ls](https://github.com/erlang-ls/erlang_ls)のインストールが必要。実験的で、遅いまたはハングする可能性あり）
   * AL
 
-Support for further languages can easily be added by providing a shallow adapter for a new language server implementation,
-see Serena's [memory on that](.serena/memories/adding_new_language_support_guide.md).
+さらなる言語のサポートは、新しい言語サーバー実装のための浅いアダプターを提供することで簡単に追加できます。
+詳細はSerenaの[関連メモリ](.serena/memories/adding_new_language_support_guide.md)を参照してください。
 
-### Community Feedback
+### コミュニティからのフィードバック
 
-Most users report that Serena has strong positive effects on the results of their coding agents, even when used within
-very capable agents like Claude Code. Serena is often described to be a [game changer](https://www.reddit.com/r/ClaudeAI/comments/1lfsdll/try_out_serena_mcp_thank_me_later/), providing an enormous [productivity boost](https://www.reddit.com/r/ClaudeCode/comments/1mguoia/absolutely_insane_improvement_of_claude_code).
+ほとんどのユーザーは、非常に高性能なエージェント（Claude Codeなど）内で使用した場合でも、Serenaがコーディングエージェントの結果に強いプラスの効果をもたらすと報告しています。Serenaはしばしば[ゲームチェンジャー](https://www.reddit.com/r/ClaudeAI/comments/1lfsdll/try_out_serena_mcp_thank_me_later/)と評され、絶大な[生産性向上](https://www.reddit.com/r/ClaudeCode/comments/1mguoia/absolutely_insane_improvement_of_claude_code)をもたらします。
 
-Serena excels at navigating and manipulating complex codebases, providing tools that support precise code retrieval and editing in the presence of large, strongly structured codebases.
-However, when dealing with tasks that involve only very few/small files, you may not benefit from including Serena on top of your existing coding agent. 
-In particular, when writing code from scratch, Serena will not provide much value initially, as the more complex structures that Serena handles more gracefully than simplistic, file-based approaches are yet to be created.
+Serenaは、複雑なコードベースのナビゲーションと操作に優れており、大規模で強く構造化されたコードベースが存在する場合に、正確なコードの取得と編集をサポートするツールを提供します。
+しかし、ごくわずかな/小さなファイルのみを扱うタスクでは、既存のコーディングエージェントに加えてSerenaを使用するメリットはあまりないかもしれません。
+特に、コードをゼロから書く場合、Serenaが単純なファイルベースのアプローチよりも優雅に処理するような複雑な構造はまだ作成されていないため、Serenaは当初あまり価値を提供しません。
 
-Several videos and blog posts have talked about Serena:
+いくつかのビデオやブログ記事でSerenaが取り上げられています：
 
 * YouTube:
     * [AI Labs](https://www.youtube.com/watch?v=wYWyJNs1HVk&t=1s)
     * [Yo Van Eyck](https://www.youtube.com/watch?v=UqfxuQKuMo8&t=45s)
     * [JeredBlu](https://www.youtube.com/watch?v=fzPnM3ySmjE&t=32s)
 
-* Blog posts:
+* ブログ記事:
     * [Serena's Design Principles](https://medium.com/@souradip1000/deconstructing-serenas-mcp-powered-semantic-code-understanding-architecture-75802515d116)
-    * [Serena with Claude Code (in Japanese)](https://blog.lai.so/serena/)
+    * [Serena with Claude Code (日本語)](https://blog.lai.so/serena/)
     * [Turning Claude Code into a Development Powerhouse](https://robertmarshall.dev/blog/turning-claude-code-into-a-development-powerhouse/)
 
-## Table of Contents
+## 目次
 
 <!-- Created with markdown-toc -i README.md -->
-<!-- Install it with npm install -g markdown-toc -->
+<!-- npm install -g markdown-toc でインストール -->
 
 <!-- toc -->
 
-- [Quick Start](#quick-start)
-  * [Running the Serena MCP Server](#running-the-serena-mcp-server)
-    + [Usage](#usage)
-      - [Using uvx](#using-uvx)
-        * [Local Installation](#local-installation)
-      - [Using Docker (Experimental)](#using-docker-experimental)
-    + [SSE Mode](#sse-mode)
-    + [Command-Line Arguments](#command-line-arguments)
-  * [Configuration](#configuration)
-  * [Project Activation & Indexing](#project-activation--indexing)
+- [クイックスタート](#クイックスタート)
+  * [Serena MCPサーバーの実行](#serena-mcpサーバーの実行)
+    + [使用方法](#使用方法)
+      - [uvxの使用](#uvxの使用)
+        * [ローカルインストール](#ローカルインストール)
+      - [Dockerの使用（実験的）](#dockerの使用実験的)
+    + [SSEモード](#sseモード)
+    + [コマンドライン引数](#コマンドライン引数)
+  * [設定](#設定)
+  * [プロジェクトのアクティベーションとインデックス作成](#プロジェクトのアクティベーションとインデックス作成)
   * [Claude Code](#claude-code)
   * [Codex](#codex)
-  * [Other Terminal-Based Clients](#other-terminal-based-clients)
+  * [その他のターミナルベースのクライアント](#その他のターミナルベースのクライアント)
   * [Claude Desktop](#claude-desktop)
-  * [MCP Coding Clients (Cline, Roo-Code, Cursor, Windsurf, etc.)](#mcp-coding-clients-cline-roo-code-cursor-windsurf-etc)
-  * [Local GUIs and Frameworks](#local-guis-and-frameworks)
-- [Detailed Usage and Recommendations](#detailed-usage-and-recommendations)
-  * [Tool Execution](#tool-execution)
-    + [Shell Execution and Editing Tools](#shell-execution-and-editing-tools)
-  * [Modes and Contexts](#modes-and-contexts)
-    + [Contexts](#contexts)
-    + [Modes](#modes)
-    + [Customization](#customization)
-  * [Onboarding and Memories](#onboarding-and-memories)
-  * [Prepare Your Project](#prepare-your-project)
-    + [Structure Your Codebase](#structure-your-codebase)
-    + [Start from a Clean State](#start-from-a-clean-state)
-    + [Logging, Linting, and Automated Tests](#logging-linting-and-automated-tests)
-  * [Prompting Strategies](#prompting-strategies)
-  * [Potential Issues in Code Editing](#potential-issues-in-code-editing)
-  * [Running Out of Context](#running-out-of-context)
-  * [Combining Serena with Other MCP Servers](#combining-serena-with-other-mcp-servers)
-  * [Serena's Logs: The Dashboard and GUI Tool](#serenas-logs-the-dashboard-and-gui-tool)
-  * [Troubleshooting](#troubleshooting)
-- [Comparison with Other Coding Agents](#comparison-with-other-coding-agents)
-  * [Subscription-Based Coding Agents](#subscription-based-coding-agents)
-  * [API-Based Coding Agents](#api-based-coding-agents)
-  * [Other MCP-Based Coding Agents](#other-mcp-based-coding-agents)
-- [Acknowledgements](#acknowledgements)
-- [Customizing and Extending Serena](#customizing-and-extending-serena)
-- [List of Tools](#list-of-tools)
+  * [MCPコーディングクライアント（Cline, Roo-Code, Cursor, Windsurfなど）](#mcpコーディングクライアントcline-roo-code-cursor-windsurfなど)
+  * [ローカルGUIとフレームワーク](#ローカルguiとフレームワーク)
+- [詳細な使用方法と推奨事項](#詳細な使用方法と推奨事項)
+  * [ツール実行](#ツール実行)
+    + [シェル実行と編集ツール](#シェル実行と編集ツール)
+  * [モードとコンテキスト](#モードとコンテキスト)
+    + [コンテキスト](#コンテキスト)
+    + [モード](#モード)
+    + [カスタマイズ](#カスタマイズ)
+  * [オンボーディングとメモリ](#オンボーディングとメモリ)
+  * [プロジェクトの準備](#プロジェクトの準備)
+    + [コードベースの構造化](#コードベースの構造化)
+    + [クリーンな状態から始める](#クリーンな状態から始める)
+    + [ロギング、リンティング、自動テスト](#ロギングリンティング自動テスト)
+  * [プロンプト戦略](#プロンプト戦略)
+  * [コード編集における潜在的な問題](#コード編集における潜在的な問題)
+  * [コンテキスト不足](#コンテキスト不足)
+  * [他のMCPサーバーとの組み合わせ](#他のmcpサーバーとの組み合わせ)
+  * [Serenaのログ：ダッシュボードとGUIツール](#serenaのログダッシュボードとguiツール)
+  * [トラブルシューティング](#トラブルシューティング)
+- [他のコーディングエージェントとの比較](#他のコーディングエージェントとの比較)
+  * [サブスクリプションベースのコーディングエージェント](#サブスクリプションベースのコーディングエージェント)
+  * [APIベースのコーディングエージェント](#apiベースのコーディングエージェント)
+  * [その他のMCPベースのコーディングエージェント](#その他のmcpベースのコーディングエージェント)
+- [謝辞](#謝辞)
+- [Serenaのカスタマイズと拡張](#serenaのカスタマイズと拡張)
+- [ツール一覧](#ツール一覧)
 
 <!-- tocstop -->
 
-## Quick Start
+## クイックスタート
 
-Serena can be used in various ways, below you will find instructions for selected integrations.
+Serenaはさまざまな方法で使用できます。以下に、いくつかの統合方法についての説明を示します。
 
-* For coding with Claude, we recommend using Serena through [Claude Code](#claude-code) or [Claude Desktop](#claude-desktop). You can also use Serena in most other [terminal-based clients](#other-terminal-based-clients).
-* If you want a GUI experience outside an IDE, you can use one of the many [local GUIs](#local-guis-and-frameworks) that support MCP servers.
-  You can also connect Serena to many web clients (including ChatGPT) using [mcpo](docs/serena_on_chatgpt.md).
-* If you want to use Serena integrated in your IDE, see the section on [other MCP clients](#other-mcp-clients---cline-roo-code-cursor-windsurf-etc).
-* You can use Serena as a library for building your own applications. We try to keep the public API stable, but you should still
-  expect breaking changes and pin Serena to a fixed version if you use it as a dependency.
+* Claudeでのコーディングには、[Claude Code](#claude-code)または[Claude Desktop](#claude-desktop)を介してSerenaを使用することをお勧めします。また、他のほとんどの[ターミナルベースのクライアント](#その他のターミナルベースのクライアント)でもSerenaを使用できます。
+* IDE外でのGUI体験を希望する場合は、MCPサーバーをサポートする多くの[ローカルGUI](#ローカルguiとフレームワーク)のいずれかを使用できます。
+  また、[mcpo](docs/serena_on_chatgpt.md)を使用してSerenaを多くのWebクライアント（ChatGPTを含む）に接続することもできます。
+* IDEに統合されたSerenaを使用したい場合は、[他のMCPクライアント](#mcpコーディングクライアントcline-roo-code-cursor-windsurfなど)に関するセクションを参照してください。
+* Serenaをライブラリとして使用して、独自のアプリケーションを構築することができます。公開APIは安定させるように努めていますが、破壊的変更が予想されるため、Serenaを依存関係として使用する場合は固定バージョンにピン留めする必要があります。
 
-Serena is managed by `uv`, so you will need to [install it](https://docs.astral.sh/uv/getting-started/installation/)).
+Serenaは`uv`によって管理されているため、[インストール](https://docs.astral.sh/uv/getting-started/installation/)が必要です。
 
-### Running the Serena MCP Server
+### Serena MCPサーバーの実行
 
-You have several options for running the MCP server, which are explained in the subsections below.
+MCPサーバーを実行するにはいくつかのオプションがあり、以下のサブセクションで説明します。
 
-#### Usage
+#### 使用方法
 
-The typical usage involves the client (Claude Code, Claude Desktop, etc.) running
-the MCP server as a subprocess (using stdio communication),
-so the client needs to be provided with the command to run the MCP server.
-(Alternatively, you can run the MCP server in SSE mode and tell your client
-how to connect to it.)
+一般的な使用法では、クライアント（Claude Code、Claude Desktopなど）が
+MCPサーバーをサブプロセスとして実行（stdio通信を使用）するため、
+クライアントにはMCPサーバーを実行するコマンドを提供する必要があります。
+（あるいは、MCPサーバーをSSEモードで実行し、クライアントに
+接続方法を伝えることもできます。）
 
-Note that no matter how you run the MCP server, Serena will, by default, start a small web-based dashboard on localhost that will display logs and allow shutting down the
-MCP server (since many clients fail to clean up processes correctly).
-This and other settings can be adjusted in the [configuration](#configuration) and/or by providing [command-line arguments](#command-line-arguments).
+MCPサーバーをどのように実行するかにかかわらず、Serenaはデフォルトで、ログを表示し、MCPサーバーをシャットダウンできる小規模なWebベースのダッシュボードをlocalhostで起動します
+（多くのクライアントがプロセスを正しくクリーンアップできないため）。
+これやその他の設定は、[設定](#設定)および/または[コマンドライン引数](#コマンドライン引数)を提供することで調整できます。
 
-##### Using uvx
+##### uvxの使用
 
-`uvx` can be used to run the latest version of Serena directly from the repository, without an explicit local installation.
+`uvx`を使用すると、明示的なローカルインストールなしで、リポジトリから直接最新バージョンのSerenaを実行できます。
 
 ```shell
 uvx --from git+https://github.com/oraios/serena serena start-mcp-server
 ```
 
-Explore the CLI to see some of the customization options that serena provides (more info on them below).
+Serenaが提供するカスタマイズオプションの一部を確認するには、CLIを調べてください（詳細は以下を参照）。
 
-###### Local Installation
+###### ローカルインストール
 
-1. Clone the repository and change into it.
+1. リポジトリをクローンし、そのディレクトリに移動します。
 
    ```shell
    git clone https://github.com/oraios/serena
    cd serena
    ```
 
-2. Optionally edit the configuration file in your home directory with
+2. オプションで、ホームディレクトリの設定ファイルを編集します。
 
    ```shell
    uv run serena config edit
    ```
 
-   If you just want the default config, you can skip this part, and a config file will be created when you first run Serena.
-3. Run the server with `uv`:
+   デフォルト設定でよければ、この部分はスキップでき、Serenaを初めて実行する際に設定ファイルが作成されます。
+3. `uv`でサーバーを実行します：
 
    ```shell
    uv run serena start-mcp-server
    ```
 
-   When running from outside the serena installation directory, be sure to pass it, i.e., use
+   serenaのインストールディレクトリ外から実行する場合は、必ずパスを渡してください。つまり、次のように使用します。
 
    ```shell
     uv run --directory /abs/path/to/serena serena start-mcp-server
    ```
 
-##### Using Docker (Experimental)
+##### Dockerの使用（実験的）
 
-⚠️ Docker support is currently experimental with several limitations. Please read the [Docker documentation](DOCKER.md) for important caveats before using it.
+⚠️ Dockerサポートは現在実験的であり、いくつかの制限があります。使用する前に、[Dockerドキュメント](DOCKER.md)で重要な注意点をお読みください。
 
-You can run the Serena MCP server directly via docker as follows,
-assuming that the projects you want to work on are all located in `/path/to/your/projects`:
+作業したいプロジェクトがすべて`/path/to/your/projects`にあると仮定して、Docker経由でSerena MCPサーバーを直接実行できます：
 
 ```shell
 docker run --rm -i --network host -v /path/to/your/projects:/workspaces/projects ghcr.io/oraios/serena:latest serena start-mcp-server --transport stdio
 ```
 
-Replace `/path/to/your/projects` with the absolute path to your projects directory. The Docker approach provides:
+`/path/to/your/projects`をプロジェクトディレクトリへの絶対パスに置き換えてください。Dockerアプローチには以下の利点があります：
 
-* Better security isolation for shell command execution
-* No need to install language servers and dependencies locally
-* Consistent environment across different systems
+* シェルコマンド実行のためのより良いセキュリティ分離
+* ローカルに言語サーバーや依存関係をインストールする必要がない
+* 異なるシステム間での一貫した環境
 
-Alternatively, use docker compose with the `compose.yml` file provided in the repository.
+あるいは、リポジトリで提供されている`compose.yml`ファイルを使用してdocker composeを使用します。
 
-See the [Docker documentation](DOCKER.md) for detailed setup instructions, configuration options, and known limitations.
+詳細なセットアップ手順、設定オプション、既知の制限については、[Dockerドキュメント](DOCKER.md)を参照してください。
 
-##### Using Nix
+##### Nixの使用
 
-If you are using Nix and [have enabled the `nix-command` and `flakes` features](https://nixos.wiki/wiki/flakes), you can run Serena using the following command:
+Nixを使用していて、[`nix-command`と`flakes`機能を有効にしている](https://nixos.wiki/wiki/flakes)場合は、次のコマンドを使用してSerenaを実行できます：
 
 ```bash
 nix run github:oraios/serena -- start-mcp-server --transport stdio
 ```
 
-You can also install Serena by referencing this repo (`github:oraios/serena`) and using it in your Nix flake. The package is exported as `serena`.
+このリポジトリ（`github:oraios/serena`）を参照し、Nix flakeで使用することでSerenaをインストールすることもできます。パッケージは`serena`としてエクスポートされます。
 
-#### SSE Mode
+#### SSEモード
 
-ℹ️ Note that MCP servers which use stdio as a protocol are somewhat unusual as far as client/server architectures go, as the server
-necessarily has to be started by the client in order for communication to take place via the server's standard input/output stream.
-In other words, you do not need to start the server yourself. The client application (e.g. Claude Desktop) takes care of this and
-therefore needs to be configured with a launch command.
+ℹ️ stdioをプロトコルとして使用するMCPサーバーは、クライアント/サーバーアーキテクチャとしてはやや珍しいことに注意してください。サーバーの標準入出力ストリームを介して通信が行われるためには、サーバーがクライアントによって起動される必要があります。
+言い換えれば、自分でサーバーを起動する必要はありません。クライアントアプリケーション（例：Claude Desktop）がこれを処理するため、起動コマンドで設定する必要があります。
 
-When using instead the SSE mode, which uses HTTP-based communication, you control the server lifecycle yourself,
-i.e. you start the server and provide the client with the URL to connect to it.
+代わりにHTTPベースの通信を使用するSSEモードを使用する場合、サーバーのライフサイクルは自分で管理します。
+つまり、サーバーを起動し、クライアントに接続するためのURLを提供します。
 
-Simply provide `start-mcp-server` with the `--transport sse` option and optionally provide the port.
-For example, to run the Serena MCP server in SSE mode on port 9121 using a local installation,
-you would run this command from the Serena directory,
+`start-mcp-server`に`--transport sse`オプションを指定し、オプションでポートを指定するだけです。
+例えば、ローカルインストールを使用してSerena MCPサーバーをSSEモードでポート9121で実行するには、
+Serenaディレクトリからこのコマンドを実行します。
 
 ```shell
 uv run serena start-mcp-server --transport sse --port 9121
 ```
 
-and then configure your client to connect to `http://localhost:9121/sse`.
+そして、クライアントを`http://localhost:9121/sse`に接続するように設定します。
 
-#### Command-Line Arguments
+#### コマンドライン引数
 
-The Serena MCP server supports a wide range of additional command-line options, including the option to run in SSE mode
-and to adapt Serena to various [contexts and modes of operation](#modes-and-contexts).
+Serena MCPサーバーは、SSEモードで実行するオプションや、
+Serenaをさまざまな[コンテキストと操作モード](#モードとコンテキスト)に適応させるオプションを含む、幅広い追加のコマンドラインオプションをサポートしています。
 
-Run with parameter `--help` to get a list of available options.
+利用可能なオプションのリストを取得するには、`--help`パラメータを付けて実行してください。
 
-### Configuration
+### 設定
 
-Serena is very flexible in terms of configuration. While for most users, the default configurations will work,
-you can fully adjust it to your needs by editing a few yaml files. You can disable tools, change Serena's instructions
-(what we denote as the `system_prompt`), adjust the output of tools that just provide a prompt, and even adjust tool descriptions.
+Serenaは設定に関して非常に柔軟です。ほとんどのユーザーにとってはデフォルト設定で十分ですが、
+いくつかのyamlファイルを編集することで、ニーズに合わせて完全に調整できます。ツールを無効にしたり、Serenaの指示
+（`system_prompt`と呼ぶもの）を変更したり、プロンプトのみを提供するツールの出力を調整したり、ツール記述を調整したりすることもできます。
 
-Serena is configured in four places:
+Serenaは4つの場所で設定されます：
 
-1. The `serena_config.yml` for general settings that apply to all clients and projects.
-   It is located in your user directory under `.serena/serena_config.yml`.
-   If you do not explicitly create the file, it will be auto-generated when you first run Serena.
-   You can edit it directly or use
+1. すべてのクライアントとプロジェクトに適用される一般設定のための`serena_config.yml`。
+   これはユーザーディレクトリの`.serena/serena_config.yml`にあります。
+   明示的にファイルを作成しない場合、Serenaを初めて実行する際に自動生成されます。
+   直接編集するか、以下を使用できます。
 
    ```shell
    uvx --from git+https://github.com/oraios/serena serena config edit
    ```
 
-   (or use the `--directory` command version).
-2. In the arguments passed to the `start-mcp-server` in your client's config (see below),
-   which will apply to all sessions started by the respective client. In particular, the [context](#contexts) parameter
-   should be set appropriately for Serena to be best adjusted to existing tools and capabilities of your client.
-   See for a detailed explanation. You can override all entries from the `serena_config.yml` through command line arguments.
-3. In the `.serena/project.yml` file within your project. This will hold project-level configuration that is used whenever
-   that project is activated. This file will be autogenerated when you first use Serena on that project, but you can also
-   generate it explicitly with
+   （または`--directory`コマンドバージョンを使用）。
+2. クライアントの設定で`start-mcp-server`に渡される引数（下記参照）。
+   これは、それぞれのクライアントによって開始されるすべてのセッションに適用されます。特に、[context](#コンテキスト)パラメータは、
+   Serenaが既存のツールやクライアントの能力に最適に調整されるように適切に設定する必要があります。
+   詳細な説明を参照してください。`serena_config.yml`のすべてのエントリは、コマンドライン引数で上書きできます。
+3. プロジェクト内の`.serena/project.yml`ファイル。これは、
+   そのプロジェクトがアクティブ化されるたびに使用されるプロジェクトレベルの設定を保持します。このファイルは、そのプロジェクトでSerenaを初めて使用する際に自動生成されますが、
+   以下で明示的に生成することもできます。
 
    ```shell
    uvx --from git+https://github.com/oraios/serena serena project generate-yml
    ```
 
-   (or use the `--directory` command version).
-4. Through the context and modes. Explore the [modes and contexts](#modes-and-contexts) section for more details.
+   （または`--directory`コマンドバージョンを使用）。
+4. コンテキストとモードを通じて。[モードとコンテキスト](#モードとコンテキスト)セクションで詳細を調べてください。
 
-After the initial setup, continue with one of the sections below, depending on how you
-want to use Serena.
+初期設定後、Serenaをどのように使用したいかに応じて、以下のセクションのいずれかに進んでください。
 
-### Project Activation & Indexing
+### プロジェクトのアクティベーションとインデックス作成
 
-If you are mostly working with the same project, you can configure to always activate it at startup
-by passing `--project <path_or_name>` to the `start-mcp-server` command in your client's MCP config.
-This is especially useful for clients which configure MCP servers on a per-project basis, like Claude Code.
+主に同じプロジェクトで作業している場合は、クライアントのMCP設定で`start-mcp-server`コマンドに`--project <path_or_name>`を渡すことで、起動時に常にそれをアクティブにするように設定できます。
+これは、Claude CodeのようにMCPサーバーをプロジェクトごとに設定するクライアントに特に便利です。
 
-Otherwise, the recommended way is to just ask the LLM to activate a project by providing it an absolute path to, or,
-in case the project was activated in the past, by its name. The default project name is the directory name.
+それ以外の場合、推奨される方法は、LLMにプロジェクトをアクティブにするように依頼することです。絶対パスを提供するか、
+過去にプロジェクトがアクティブ化された場合はその名前で依頼します。デフォルトのプロジェクト名はディレクトリ名です。
 
-* "Activate the project /path/to/my_project"
-* "Activate the project my_project"
+* 「プロジェクト/path/to/my_projectをアクティブにしてください」
+* 「プロジェクトmy_projectをアクティブにしてください」
 
-All projects that have been activated will be automatically added to your `serena_config.yml`, and for each
-project, the file `.serena/project.yml` will be generated. You can adjust the latter, e.g., by changing the name
-(which you refer to during the activation) or other options. Make sure to not have two different projects with the
-same name.
+アクティブ化されたすべてのプロジェクトは自動的に`serena_config.yml`に追加され、各
+プロジェクトに対して`.serena/project.yml`ファイルが生成されます。後者を調整して、
+（アクティベーション中に参照する）名前やその他のオプションを変更することができます。同じ名前の
+異なるプロジェクトがないことを確認してください。
 
-ℹ️ For larger projects, we recommend that you index your project to accelerate Serena's tools; otherwise the first
-tool application may be very slow.
-To do so, run this from the project directory (or pass the path to the project as an argument):
+ℹ️ 大規模なプロジェクトでは、Serenaのツールを高速化するためにプロジェクトをインデックス化することをお勧めします。そうしないと、最初の
+ツール適用が非常に遅くなる可能性があります。
+そのためには、プロジェクトディレクトリからこれを実行します（またはプロジェクトへのパスを引数として渡します）：
 
 ```shell
 uvx --from git+https://github.com/oraios/serena serena project index
 ```
 
-(or use the `--directory` command version).
+（または`--directory`コマンドバージョンを使用）。
 
 ### Claude Code
 
-Serena is a great way to make Claude Code both cheaper and more powerful!
+Serenaは、Claude Codeをより安価で強力にするための素晴らしい方法です！
 
-From your project directory, add serena with a command like this,
+プロジェクトディレクトリから、次のようなコマンドでserenaを追加します。
 
 ```shell
 claude mcp add serena -- <serena-mcp-server> --context ide-assistant --project $(pwd)
 ```
 
-where `<serena-mcp-server>` is your way of [running the Serena MCP server](#running-the-serena-mcp-server).
-For example, when using `uvx`, you would run
+ここで`<serena-mcp-server>`は[Serena MCPサーバーを実行する方法](#serena-mcpサーバーの実行)です。
+例えば、`uvx`を使用する場合、次のように実行します。
 
 ```shell
 claude mcp add serena -- uvx --from git+https://github.com/oraios/serena serena start-mcp-server --context ide-assistant --project $(pwd)
 ```
 
-ℹ️ Serena comes with an instruction text, and Claude needs to read it to properly use Serena's tools.
-  As of version `v1.0.52`, claude code reads the instructions of the MCP server, so this **is handled automatically**.
-  If you are using an older version, or if Claude fails to read the instructions, you can ask it explicitly
-  to "read Serena's initial instructions" or run `/mcp__serena__initial_instructions` to load the instruction text.
-  If you want to make use of that, you will have to enable the corresponding tool explicitly by adding `initial_instructions` to the `included_optional_tools`
-  in your config.
-  Note that you may have to make Claude read the instructions when you start a new conversation and after any compacting operation to ensure Claude remains properly configured to use Serena's tools.
+ℹ️ Serenaには指示テキストが付属しており、ClaudeがSerenaのツールを適切に使用するにはそれを読む必要があります。
+  バージョン`v1.0.52`以降、claude codeはMCPサーバーの指示を読むため、これは**自動的に処理されます**。
+  古いバージョンを使用している場合、またはClaudeが指示を読み込めない場合は、明示的に
+  「Serenaの初期指示を読んでください」と依頼するか、`/mcp__serena__initial_instructions`を実行して指示テキストをロードできます。
+  これを利用したい場合は、設定で`included_optional_tools`に`initial_instructions`を追加して、対応するツールを明示的に有効にする必要があります。
+  新しい会話を開始するときや、圧縮操作の後にClaudeに指示を読ませる必要がある場合があることに注意してください。これにより、ClaudeがSerenaのツールを使用するように適切に設定された状態を維持できます。
 
 ### Codex
 
-Serena works with OpenAI's Codex CLI out of the box, but you have to use the `codex` context for it to work properly. (The technical reason is that Codex doesn't fully support the MCP specifications, so some massaging of tools is required.).
+SerenaはOpenAIのCodex CLIでそのまま動作しますが、正しく動作させるためには`codex`コンテキストを使用する必要があります。（技術的な理由は、CodexがMCP仕様を完全にサポートしていないため、いくつかのツールの調整が必要だからです。）
 
-Unlike Claude Code, in Codex you add an MCP server globally and not per project. Add the following to
-`~/.codex/config.toml` (create the file if it does not exist):
+Claude Codeとは異なり、CodexではMCPサーバーをプロジェクトごとではなくグローバルに追加します。
+`~/.codex/config.toml`に以下を追加します（ファイルが存在しない場合は作成します）：
 
 ```toml
 [mcp_servers.serena]
@@ -399,38 +387,37 @@ command = "uvx"
 args = ["--from", "git+https://github.com/oraios/serena", "serena", "start-mcp-server", "--context", "codex"]
 ```
 
-After codex has started, you need to activate the project, which you can do by saying:
+codexが起動したら、プロジェクトをアクティブにする必要があります。これは次のように言うことで行えます：
 
-"Activate the current dir as project using serena"
+「serenaを使用して現在のディレクトリをプロジェクトとしてアクティブにしてください」
 
-> If you don't activate the project, you will not be able to use Serena's tools!
+> プロジェクトをアクティブにしないと、Serenaのツールは使用できません！
 
-That's it! Have a look at `~/.codex/log/codex-tui.log` to see if any errors occurred.
+以上です！`~/.codex/log/codex-tui.log`を見て、エラーが発生していないか確認してください。
 
-The Serena dashboard will run if you have not disabled it in the configuration, but due to Codex's sandboxing the webbrowser
-may not open automatically. You can open it manually by going to `http://localhost:24282/dashboard/index.html` (or a higher port, if
-that was already taken).
+設定で無効にしていない限り、Serenaダッシュボードは実行されますが、Codexのサンドボックス化のため、Webブラウザが
+自動的に開かない場合があります。`http://localhost:24282/dashboard/index.html`（またはそのポートが
+すでに使用されている場合はより高いポート）に手動でアクセスして開くことができます。
 
-> Codex will often show the tools as `failed` even though they are successfully executed. This is not a problem, seems to be a bug in Codex. Despite the error message, everything works as expected.
+> Codexはツールが正常に実行されても`failed`と表示することがよくあります。これは問題ではなく、Codexのバグのようです。エラーメッセージにもかかわらず、すべてが期待どおりに動作します。
 
-### Other Terminal-Based Clients
+### その他のターミナルベースのクライアント
 
-There are many terminal-based coding assistants that support MCP servers, such as [Codex](https://github.com/openai/codex?tab=readme-ov-file#model-context-protocol-mcp),
-[Gemini-CLI](https://github.com/google-gemini/gemini-cli), [Qwen3-Coder](https://github.com/QwenLM/Qwen3-Coder),
-[rovodev](https://community.atlassian.com/forums/Rovo-for-Software-Teams-Beta/Introducing-Rovo-Dev-CLI-AI-Powered-Development-in-your-terminal/ba-p/3043623),
-the [OpenHands CLI](https://docs.all-hands.dev/usage/how-to/cli-mode) and [opencode](https://github.com/sst/opencode).
+[Codex](https://github.com/openai/codex?tab=readme-ov-file#model-context-protocol-mcp)、
+[Gemini-CLI](https://github.com/google-gemini/gemini-cli)、[Qwen3-Coder](https://github.com/QwenLM/Qwen3-Coder)、
+[rovodev](https://community.atlassian.com/forums/Rovo-for-Software-Teams-Beta/Introducing-Rovo-Dev-CLI-AI-Powered-Development-in-your-terminal/ba-p/3043623)、
+[OpenHands CLI](https://docs.all-hands.dev/usage/how-to/cli-mode)、[opencode](https://github.com/sst/opencode)など、MCPサーバーをサポートする多くのターミナルベースのコーディングアシスタントがあります。
 
-They generally benefit from the symbolic tools provided by Serena. You might want to customize some aspects of Serena
-by writing your own context, modes or prompts to adjust it to your workflow, to other MCP servers you are using, and to
-the client's internal capabilities.
+これらは一般的にSerenaが提供するシンボリックツールの恩恵を受けます。ワークフロー、使用している他のMCPサーバー、
+クライアントの内部能力に合わせて、独自のコンテキスト、モード、プロンプトを書いてSerenaのいくつかの側面をカスタマイズしたいかもしれません。
 
 ### Claude Desktop
 
-For [Claude Desktop](https://claude.ai/download) (available for Windows and macOS), go to File / Settings / Developer / MCP Servers / Edit Config,
-which will let you open the JSON file `claude_desktop_config.json`.
-Add the `serena` MCP server configuration, using a [run command](#running-the-serena-mcp-server) depending on your setup.
+[Claude Desktop](https://claude.ai/download)（WindowsおよびmacOSで利用可能）の場合、File / Settings / Developer / MCP Servers / Edit Configに移動し、
+JSONファイル`claude_desktop_config.json`を開きます。
+セットアップに応じて[実行コマンド](#running-the-serena-mcp-server)を使用して、`serena` MCPサーバー設定を追加します。
 
-* local installation:
+* ローカルインストール：
 
    ```json
    {
@@ -443,7 +430,7 @@ Add the `serena` MCP server configuration, using a [run command](#running-the-se
    }
    ```
 
-* uvx:
+* uvx：
 
    ```json
    {
@@ -456,7 +443,7 @@ Add the `serena` MCP server configuration, using a [run command](#running-the-se
   }
   ```
 
-* docker:
+* docker：
 
   ```json
    {
@@ -469,418 +456,404 @@ Add the `serena` MCP server configuration, using a [run command](#running-the-se
    }
    ```
 
-If you are using paths containing backslashes for paths on Windows
-(note that you can also just use forward slashes), be sure to escape them correctly (`\\`).
+Windowsでパスにバックスラッシュを含むパスを使用する場合
+（フォワードスラッシュも使用できることに注意）、正しくエスケープ（`\\`）してください。
 
-That's it! Save the config and then restart Claude Desktop. You are ready for activating your first project.
+以上です！設定を保存し、Claude Desktopを再起動してください。最初のプロジェクトをアクティブにする準備ができました。
 
-ℹ️ You can further customize the run command using additional arguments (see [above](#command-line-arguments)).
+ℹ️ 追加の引数を使用して実行コマンドをさらにカスタマイズできます（[上記](#コマンドライン引数)参照）。
 
-Note: on Windows and macOS there are official Claude Desktop applications by Anthropic, for Linux there is an [open-source
-community version](https://github.com/aaddrick/claude-desktop-debian).
+注意：WindowsとmacOSにはAnthropicによる公式のClaude Desktopアプリケーションがありますが、Linuxには[オープンソースの
+コミュニティ版](https://github.com/aaddrick/claude-desktop-debian)があります。
 
-⚠️ Be sure to fully quit the Claude Desktop application, as closing Claude will just minimize it to the system tray – at least on Windows.
+⚠️ Claudeを閉じるとシステムトレイに最小化されるだけなので、Claude Desktopアプリケーションを完全に終了するようにしてください – 少なくともWindowsでは。
 
-⚠️ Some clients may leave behind zombie processes. You will have to find and terminate them manually then.
-    With Serena, you can activate the [dashboard](#serenas-logs-the-dashboard-and-gui-tool) to prevent unnoted processes and also use the dashboard
-    for shutting down Serena.
+⚠️ 一部のクライアントはゾンビプロセスを残す可能性があります。その場合は手動で見つけて終了させる必要があります。
+    Serenaでは、[ダッシュボード](#serenaのログダッシュボードとguiツール)を有効にして、気づかれないプロセスを防ぎ、ダッシュボードを
+    Serenaのシャットダウンに使用することもできます。
 
-After restarting, you should see Serena's tools in your chat interface (notice the small hammer icon).
+再起動後、チャットインターフェースにSerenaのツールが表示されるはずです（小さなハンマーアイコンに注目）。
 
-For more information on MCP servers with Claude Desktop, see [the official quick start guide](https://modelcontextprotocol.io/quickstart/user).
+Claude DesktopでのMCPサーバーに関する詳細については、[公式クイックスタートガイド](https://modelcontextprotocol.io/quickstart/user)を参照してください。
 
-### MCP Coding Clients (Cline, Roo-Code, Cursor, Windsurf, etc.)
+### MCPコーディングクライアント（Cline, Roo-Code, Cursor, Windsurfなど）
 
-Being an MCP Server, Serena can be included in any MCP Client. The same configuration as above,
-perhaps with small client-specific modifications, should work. Most of the popular
-existing coding assistants (IDE extensions or VSCode-like IDEs) support connections
-to MCP Servers. It is **recommended to use the `ide-assistant` context** for these integrations by adding `"--context", "ide-assistant"` to the `args` in your MCP client's configuration. Including Serena generally boosts their performance
-by providing them tools for symbolic operations.
+MCPサーバーであるSerenaは、どのMCPクライアントにも含めることができます。上記と同じ設定で、
+おそらくクライアント固有の小さな変更を加えるだけで、動作するはずです。人気の
+既存のコーディングアシスタント（IDE拡張機能またはVSCodeのようなIDE）のほとんどは、
+MCPサーバーへの接続をサポートしています。これらの統合には、MCPクライアントの設定で`args`に`"--context", "ide-assistant"`を追加して、**`ide-assistant`コンテキストを使用することを推奨**します。Serenaを含めると、シンボリック操作のためのツールを提供することで、一般的にパフォーマンスが向上します。
 
-In this case, the billing for the usage continues to be controlled by the client of your choice
-(unlike with the Claude Desktop client). But you may still want to use Serena through such an approach,
-e.g., for one of the following reasons:
+この場合、使用料金の請求は選択したクライアントによって引き続き管理されます
+（Claude Desktopクライアントとは異なります）。しかし、次のような理由で、このようなアプローチでSerenaを使用したい場合があるかもしれません：
 
-1. You are already using a coding assistant (say Cline or Cursor) and just want to make it more powerful.
-2. You are on Linux and don't want to use the [community-created Claude Desktop](https://github.com/aaddrick/claude-desktop-debian).
-3. You want tighter integration of Serena into your IDE and don't mind paying for that.
+1. すでにコーディングアシスタント（ClineやCursorなど）を使用していて、それをより強力にしたいだけ。
+2. Linuxを使用していて、[コミュニティ作成のClaude Desktop](https://github.com/aaddrick/claude-desktop-debian)を使用したくない。
+3. SerenaをIDEに緊密に統合し、そのための支払いを厭わない。
 
-### Local GUIs and Frameworks
+### ローカルGUIとフレームワーク
 
-Over the last months, several technologies have emerged that allow you to run a powerful local GUI
-and connect it to an MCP server. They will work with Serena out of the box.
-Some of the leading open source GUI technologies offering this are
-[Jan](https://jan.ai/docs/mcp), [OpenHands](https://github.com/All-Hands-AI/OpenHands/),
-[OpenWebUI](https://docs.openwebui.com/openapi-servers/mcp) and [Agno](https://docs.agno.com/introduction/playground).
-They allow combining Serena with almost any LLM (including locally running ones) and offer various other integrations.
+ここ数ヶ月で、強力なローカルGUIを実行し、
+それをMCPサーバーに接続できるいくつかの技術が登場しました。これらはSerenaとすぐに連携できます。
+これを提供する主要なオープンソースGUI技術には、
+[Jan](https://jan.ai/docs/mcp)、[OpenHands](https://github.com/All-Hands-AI/OpenHands/)、
+[OpenWebUI](https://docs.openwebui.com/openapi-servers/mcp)、[Agno](https://docs.agno.com/introduction/playground)があります。
+これらにより、SerenaをほぼすべてのLLM（ローカルで実行されているものを含む）と組み合わせることができ、さまざまな他の統合が提供されます。
 
-## Detailed Usage and Recommendations
+## 詳細な使用方法と推奨事項
 
-### Tool Execution
+### ツール実行
 
-Serena combines tools for semantic code retrieval with editing capabilities and shell execution.
-Serena's behavior can be further customized through [Modes and Contexts](#modes-and-contexts).
-Find the complete list of tools [below](#full-list-of-tools).
+Serenaは、セマンティックなコード検索ツールと編集機能、シェル実行を組み合わせたものです。
+Serenaの動作は、[モードとコンテキスト](#モードとコンテキスト)を通じてさらにカスタマイズできます。
+ツールの完全なリストは[以下](#ツール一覧)にあります。
 
-The use of all tools is generally recommended, as this allows Serena to provide the most value:
-Only by executing shell commands (in particular, tests) can Serena identify and correct mistakes
-autonomously.
+すべてのツールの使用が一般的に推奨されます。これにより、Serenaは最大の価値を提供できます。
+シェルコマンド（特にテスト）を実行することによってのみ、Serenaは自律的に間違いを特定し修正できます。
 
-#### Shell Execution and Editing Tools
+#### シェル実行と編集ツール
 
-However, it should be noted that the `execute_shell_command` tool allows for arbitrary code execution.
-When using Serena as an MCP Server, clients will typically ask the user for permission
-before executing a tool, so as long as the user inspects execution parameters beforehand,
-this should not be a problem.
-However, if you have concerns, you can choose to disable certain commands in your project's
-.yml configuration file.
-If you only want to use Serena purely for analyzing code and suggesting implementations
-without modifying the codebase, you can enable read-only mode by setting `read_only: true` in your project configuration file.
-This will automatically disable all editing tools and prevent any modifications to your codebase while still
-allowing all analysis and exploration capabilities.
+ただし、`execute_shell_command`ツールは任意のコード実行を許可することに注意してください。
+SerenaをMCPサーバーとして使用する場合、クライアントは通常、
+ツールを実行する前にユーザーに許可を求めますので、ユーザーが実行パラメータを事前に検査する限り、
+これは問題にはならないはずです。
+しかし、懸念がある場合は、プロジェクトの
+.yml設定ファイルで特定のコマンドを無効にすることを選択できます。
+コードベースを変更せずに、純粋にコードを分析し実装を提案するためにSerenaを使用したい場合は、プロジェクト設定ファイルで`read_only: true`を設定することで読み取り専用モードを有効にできます。
+これにより、すべての編集ツールが自動的に無効になり、コードベースへの変更を防ぎながら、
+すべての分析および探索機能は引き続き使用できます。
 
-In general, be sure to back up your work and use a version control system in order to avoid
-losing any work.
+一般的に、作業をバックアップし、バージョン管理システムを使用して、
+作業内容を失わないようにしてください。
 
-### Modes and Contexts
+### モードとコンテキスト
 
-Serena's behavior and toolset can be adjusted using contexts and modes.
-These allow for a high degree of customization to best suit your workflow and the environment Serena is operating in.
+Serenaの動作とツールセットは、コンテキストとモードを使用して調整できます。
+これらにより、ワークフローとSerenaが動作する環境に最適に適合するように高度なカスタマイズが可能です。
 
-#### Contexts
+#### コンテキスト
 
-A context defines the general environment in which Serena is operating.
-It influences the initial system prompt and the set of available tools.
-A context is set at startup when launching Serena (e.g., via CLI options for an MCP server or in the agent script) and cannot be changed during an active session.
+コンテキストは、Serenaが動作する一般的な環境を定義します。
+これは、初期のシステムプロンプトと利用可能なツールのセットに影響を与えます。
+コンテキストは、Serenaの起動時（例：MCPサーバーのCLIオプションまたはエージェントスクリプト内）に設定され、アクティブなセッション中には変更できません。
 
-Serena comes with pre-defined contexts:
+Serenaには事前定義されたコンテキストが付属しています：
 
-* `desktop-app`: Tailored for use with desktop applications like Claude Desktop. This is the default.
-* `agent`: Designed for scenarios where Serena acts as a more autonomous agent, for example, when used with Agno.
-* `ide-assistant`: Optimized for integration into IDEs like VSCode, Cursor, or Cline, focusing on in-editor coding assistance.
-Choose the context that best matches the type of integration you are using.
+* `desktop-app`：Claude Desktopなどのデスクトップアプリケーションでの使用に合わせて調整されています。これがデフォルトです。
+* `agent`：Serenaがより自律的なエージェントとして機能するシナリオ向けに設計されています。例えば、Agnoと使用する場合などです。
+* `ide-assistant`：VSCode、Cursor、ClineなどのIDEへの統合に最適化されており、エディタ内でのコーディング支援に焦点を当てています。
+使用している統合の種類に最も一致するコンテキストを選択してください。
 
-When launching Serena, specify the context using `--context <context-name>`.
-Note that for cases where parameter lists are specified (e.g. Claude Desktop), you must add two parameters to the list.
+Serenaを起動する際に、`--context <context-name>`を使用してコンテキストを指定します。
+パラメータリストが指定されている場合（例：Claude Desktop）、リストに2つのパラメータを追加する必要があることに注意してください。
 
-If you are using a local server (such as Llama.cpp) which requires you to use OpenAI-compatible tool descriptions, use context `oaicompat-agent` instead of `agent`.
+OpenAI互換のツール記述を使用する必要があるローカルサーバー（Llama.cppなど）を使用している場合は、`agent`の代わりに`oaicompat-agent`コンテキストを使用してください。
 
-#### Modes
+#### モード
 
-Modes further refine Serena's behavior for specific types of tasks or interaction styles. Multiple modes can be active simultaneously, allowing you to combine their effects. Modes influence the system prompt and can also alter the set of available tools by excluding certain ones.
+モードは、特定の種類のタスクや対話スタイルに合わせてSerenaの動作をさらに調整します。複数のモードを同時にアクティブにすることができ、それらの効果を組み合わせることができます。モードはシステムプロンプトに影響を与え、特定のツールを除外することで利用可能なツールのセットを変更することもできます。
 
-Examples of built-in modes include:
+組み込みモードの例：
 
-* `planning`: Focuses Serena on planning and analysis tasks.
-* `editing`: Optimizes Serena for direct code modification tasks.
-* `interactive`: Suitable for a conversational, back-and-forth interaction style.
-* `one-shot`: Configures Serena for tasks that should be completed in a single response, often used with `planning` for generating reports or initial plans.
-* `no-onboarding`: Skips the initial onboarding process if it's not needed for a particular session.
-* `onboarding`: (Usually triggered automatically) Focuses on the project onboarding process.
+* `planning`：Serenaを計画および分析タスクに集中させます。
+* `editing`：Serenaを直接的なコード変更タスクに最適化します。
+* `interactive`：会話形式の、やり取りのある対話スタイルに適しています。
+* `one-shot`：レポートや初期計画の生成によく使用される、単一の応答で完了すべきタスク用にSerenaを設定します。
+* `no-onboarding`：特定のセッションで不要な場合、初期のオンボーディングプロセスをスキップします。
+* `onboarding`：（通常は自動的にトリガーされる）プロジェクトのオンボーディングプロセスに焦点を当てます。
 
-Modes can be set at startup (similar to contexts) but can also be _switched dynamically_ during a session. You can instruct the LLM to use the `switch_modes` tool to activate a different set of modes (e.g., "switch to planning and one-shot modes").
+モードは起動時に設定できますが（コンテキストと同様）、セッション中に_動的に切り替える_こともできます。LLMに`switch_modes`ツールを使用して異なるモードのセットをアクティブにするように指示できます（例：「planningモードとone-shotモードに切り替えてください」）。
 
-When launching Serena, specify modes using `--mode <mode-name>`; multiple modes can be specified, e.g. `--mode planning --mode no-onboarding`.
+Serenaを起動する際に、`--mode <mode-name>`を使用してモードを指定します。複数のモードを指定できます。例：`--mode planning --mode no-onboarding`。
 
-:warning: **Mode Compatibility**: While you can combine modes, some may be semantically incompatible (e.g., `interactive` and `one-shot`). Serena currently does not prevent incompatible combinations; it is up to the user to choose sensible mode configurations.
+:warning: **モードの互換性**：モードを組み合わせることはできますが、一部は意味的に互換性がない場合があります（例：`interactive`と`one-shot`）。Serenaは現在、互換性のない組み合わせを防ぎません。賢明なモード設定を選択するのはユーザー次第です。
 
-#### Customization
+#### カスタマイズ
 
-You can create your own contexts and modes to precisely tailor Serena to your needs in two ways:
+独自のコンテキストやモードを作成して、Serenaをニーズに正確に合わせることができます。これには2つの方法があります：
 
-* You can use Serena's CLI to manage modes and contexts. Check out
+* SerenaのCLIを使用してモードとコンテキストを管理できます。以下を確認してください。
 
     ```shell
     uvx --from git+https://github.com/oraios/serena serena mode --help
     ```
 
-    and
+    および
 
     ```shell
     uvx --from git+https://github.com/oraios/serena serena context --help
     ```
 
-    _NOTE_: Custom contexts/modes are simply YAML files in `<home>/.serena`, they are automatically registered and available for use by their name (filename without the `.yml` extension). If you don't want to use Serena's CLI, you can create and manage them in any way you see fit.
-* **Using external YAML files**: When starting Serena, you can also provide an absolute path to a custom `.yml` file for a context or mode.
+    _注意_：カスタムコンテキスト/モードは、`<home>/.serena`内の単なるYAMLファイルであり、その名前（`.yml`拡張子なしのファイル名）で自動的に登録され、使用可能になります。SerenaのCLIを使用したくない場合は、任意の方法で作成および管理できます。
+* **外部YAMLファイルの使用**：Serenaを起動する際に、コンテキストまたはモードのカスタム`.yml`ファイルへの絶対パスを提供することもできます。
 
-This customization allows for deep integration and adaptation of Serena to specific project requirements or personal preferences.
+このカスタマイズにより、Serenaを特定のプロジェクト要件や個人の好みに深く統合し、適応させることができます。
 
-### Onboarding and Memories
+### オンボーディングとメモリ
 
-By default, Serena will perform an **onboarding process** when
-it is started for the first time for a project.
-The goal of the onboarding is for Serena to get familiar with the project
-and to store memories, which it can then draw upon in future interactions.
-If an LLM should fail to complete the onboarding and does not actually write the
-respective memories to disk, you may need to ask it to do so explicitly.
+デフォルトでは、Serenaはプロジェクトで初めて起動されたときに**オンボーディングプロセス**を実行します。
+オンボーディングの目的は、Serenaがプロジェクトに慣れ、
+将来の対話で利用できるメモリを保存することです。
+LLMがオンボーディングを完了できず、実際に
+それぞれのメモリをディスクに書き込まない場合、明示的にそうするように依頼する必要があるかもしれません。
 
-The onboarding will usually read a lot of content from the project, thus filling
-up the context. It can therefore be advisable to switch to another conversation
-once the onboarding is complete.
-After the onboarding, we recommend that you have a quick look at the memories and,
-if necessary, edit them or add additional ones.
+オンボーディングでは通常、プロジェクトから多くのコンテンツを読み込むため、
+コンテキストが埋まります。そのため、オンボーディングが完了したら、
+別の会話に切り替えることをお勧めします。
+オンボーディング後、メモリをざっと見て、
+必要に応じて編集または追加することをお勧めします。
 
-**Memories** are files stored in `.serena/memories/` in the project directory,
-which the agent can choose to read in subsequent interactions.
-Feel free to read and adjust them as needed; you can also add new ones manually.
-Every file in the `.serena/memories/` directory is a memory file.
-Whenever Serena starts working on a project, the list of memories is
-provided, and the agent can decide to read them.
-We found that memories can significantly improve the user experience with Serena.
+**メモリ**は、プロジェクトディレクトリの`.serena/memories/`に保存されるファイルで、
+エージェントは後の対話で読み込むことを選択できます。
+必要に応じて自由に読み取り、調整してください。手動で新しいものを追加することもできます。
+`.serena/memories/`ディレクトリ内のすべてのファイルがメモリファイルです。
+Serenaがプロジェクトで作業を開始するたびに、メモリのリストが
+提供され、エージェントはそれらを読み取ることを決定できます。
+メモリはSerenaでのユーザーエクスペリエンスを大幅に向上させることがわかりました。
 
-### Prepare Your Project
+### プロジェクトの準備
 
-#### Structure Your Codebase
+#### コードベースの構造化
 
-Serena uses the code structure for finding, reading and editing code. This means that it will
-work well with well-structured code but may perform poorly on fully unstructured one (like a "God class"
-with enormous, non-modular functions).
-Furthermore, for languages that are not statically typed, type annotations are highly beneficial.
+Serenaはコード構造を使用してコードの検索、読み取り、編集を行います。これは、
+構造化されたコードではうまく機能しますが、完全に非構造化されたコード（巨大で非モジュールな関数を持つ「神クラス」など）ではパフォーマンスが低下する可能性があることを意味します。
+さらに、静的に型付けされていない言語では、型アノテーションが非常に有益です。
 
-#### Start from a Clean State
+#### クリーンな状態から始める
 
-It is best to start a code generation task from a clean git state. Not only will
-this make it easier for you to inspect the changes, but also the model itself will
-have a chance of seeing what it has changed by calling `git diff` and thereby
-correct itself or continue working in a followup conversation if needed.
+コード生成タスクは、クリーンなgit状態から始めるのが最善です。これにより、
+変更を検査しやすくなるだけでなく、モデル自体も
+`git diff`を呼び出すことで何を変更したかを確認し、
+それによって自身を修正したり、必要に応じてフォローアップの会話で作業を続けたりする機会が得られます。
 
-:warning: **Important**: since Serena will write to files using the system-native line endings
-and it might want to look at the git diff, it is important to
-set `git config core.autocrlf` to `true` on Windows.
-With `git config core.autocrlf` set to `false` on Windows, you may end up with huge diffs
-only due to line endings. It is generally a good idea to globally enable this git setting on Windows:
+:warning: **重要**：Serenaはシステムネイティブの行末を使用してファイルに書き込み、
+git diffを見たい場合があるため、Windowsでは
+`git config core.autocrlf`を`true`に設定することが重要です。
+Windowsで`git config core.autocrlf`が`false`に設定されていると、行末だけが原因で
+巨大なdiffが発生する可能性があります。Windowsではこのgit設定をグローバルに有効にすることをお勧めします：
 
 ```shell
 git config --global core.autocrlf true
 ```
 
-#### Logging, Linting, and Automated Tests
+#### ロギング、リンティング、自動テスト
 
-Serena can successfully complete tasks in an _agent loop_, where it iteratively
-acquires information, performs actions, and reflects on the results.
-However, Serena cannot use a debugger; it must rely on the results of program executions,
-linting results, and test results to assess the correctness of its actions.
-Therefore, software that is designed to meaningful interpretable outputs (e.g. log messages)
-and that has a good test coverage is much easier to work with for Serena.
+Serenaは、情報を収集し、アクションを実行し、結果を振り返るという_エージェントループ_で
+タスクを正常に完了できます。
+ただし、Serenaはデバッガを使用できません。プログラム実行の結果、
+リンティング結果、テスト結果に依存して、アクションの正しさを評価する必要があります。
+したがって、意味のある解釈可能な出力（ログメッセージなど）を生成するように設計され、
+テストカバレッジが良好なソフトウェアは、Serenaにとって作業がはるかに簡単になります。
 
-We generally recommend to start an editing task from a state where all linting checks and tests pass.
+一般的に、すべてのリンティングチェックとテストがパスする状態から編集タスクを開始することをお勧めします。
 
-### Prompting Strategies
+### プロンプト戦略
 
-We found that it is often a good idea to spend some time conceptualizing and planning a task
-before actually implementing it, especially for non-trivial task. This helps both in achieving
-better results and in increasing the feeling of control and staying in the loop. You can
-make a detailed plan in one session, where Serena may read a lot of your code to build up the context,
-and then continue with the implementation in another (potentially after creating suitable memories).
+特に自明でないタスクについては、実際に実装する前にタスクを概念化し計画するのに時間を費やすことが、
+より良い結果を達成し、管理感を高め、ループにとどまるのに役立つことが多いことがわかりました。
+Serenaがコンテキストを構築するために多くのコードを読むかもしれない1つのセッションで詳細な計画を立て、
+その後、別のセッションで（おそらく適切なメモリを作成した後に）実装を続けることができます。
 
-### Potential Issues in Code Editing
+### コード編集における潜在的な問題
 
-In our experience, LLMs are bad at counting, i.e. they have problems
-inserting blocks of code in the right place. Most editing operations can be performed
-at the symbolic level, allowing this problem is overcome. However, sometimes,
-line-level insertions are useful.
+私たちの経験では、LLMは数えるのが苦手です。つまり、
+コードブロックを正しい場所に挿入するのに問題があります。ほとんどの編集操作は
+シンボリックレベルで実行できるため、この問題は克服できます。しかし、時には
+行レベルの挿入が役立つこともあります。
 
-Serena is instructed to double-check the line numbers and any code blocks that it will
-edit, but you may find it useful to explicitly tell it how to edit code if you run into
-problems.
-We are working on making Serena's editing capabilities more robust.
+Serenaは、編集する行番号とコードブロックを再確認するように指示されていますが、
+問題が発生した場合は、コードの編集方法を明示的に指示すると役立つ場合があります。
+Serenaの編集能力をより堅牢にするために取り組んでいます。
 
-### Running Out of Context
+### コンテキスト不足
 
-For long and complicated tasks, or tasks where Serena has read a lot of content, you
-may come close to the limits of context tokens. In that case, it is often a good idea to continue
-in a new conversation. Serena has a dedicated tool to create a summary of the current state
-of the progress and all relevant info for continuing it. You can request to create this summary and
-write it to a memory. Then, in a new conversation, you can just ask Serena to read the memory and
-continue with the task. In our experience, this worked really well. On the up-side, since in a
-single session there is no summarization involved, Serena does not usually get lost (unlike some
-other agents that summarize under the hood), and it is also instructed to occasionally check whether
-it's on the right track.
+長く複雑なタスクや、Serenaが多くのコンテンツを読み込んだタスクでは、
+コンテキストトークンの制限に近づくことがあります。その場合、
+新しい会話で続けるのが良い考えです。Serenaには、現在の進行状況と
+続行に必要なすべての関連情報の要約を作成するための専用ツールがあります。この要約を作成して
+メモリに書き込むように要求できます。その後、新しい会話で、Serenaにメモリを読んで
+タスクを続けるように依頼するだけです。私たちの経験では、これは非常にうまく機能しました。良い面として、
+単一のセッションでは要約が関与しないため、Serenaは通常道に迷うことはありません（内部で要約する
+他のエージェントとは異なります）。また、時々
+正しい軌道に乗っているかどうかを確認するように指示されています。
 
-Moreover, Serena is instructed to be frugal with context
-(e.g., to not read bodies of code symbols unnecessarily),
-but we found that Claude is not always very good in being frugal (Gemini seemed better at it).
-You can explicitly instruct it to not read the bodies if you know that it's not needed.
+さらに、Serenaはコンテキストを節約するように指示されています
+（例えば、コードシンボルの本体を不必要に読まないように）。
+しかし、Claudeは節約があまり得意ではないことがわかりました（Geminiの方が優れているようです）。
+不要であることがわかっている場合は、本体を読まないように明示的に指示できます。
 
-### Combining Serena with Other MCP Servers
+### 他のMCPサーバーとの組み合わせ
 
-When using Serena through an MCP Client, you can use it together with other MCP servers.
-However, beware of tool name collisions! See info on that above.
+MCPクライアントを介してSerenaを使用する場合、他のMCPサーバーと一緒に使用できます。
+ただし、ツール名の衝突に注意してください！上記でそれに関する情報を参照してください。
 
-Currently, there is a collision with the popular Filesystem MCP Server. Since Serena also provides
-filesystem operations, there is likely no need to ever enable these two simultaneously.
+現在、人気のFilesystem MCPサーバーとの衝突があります。Serenaも
+ファイルシステム操作を提供するため、これらを同時に有効にする必要はほとんどないでしょう。
 
-### Serena's Logs: The Dashboard and GUI Tool
+### Serenaのログ：ダッシュボードとGUIツール
 
-Serena provides two convenient ways of accessing the logs of the current session:
+Serenaは、現在のセッションのログにアクセスするための2つの便利な方法を提供します：
 
-* via the **web-based dashboard** (enabled by default)
+* **Webベースのダッシュボード**経由（デフォルトで有効）
 
-    This is supported on all platforms.
-    By default, it will be accessible at `http://localhost:24282/dashboard/index.html`,
-    but a higher port may be used if the default port is unavailable/multiple instances are running.
+    これはすべてのプラットフォームでサポートされています。
+    デフォルトでは、`http://localhost:24282/dashboard/index.html`でアクセスできますが、
+    デフォルトポートが利用できない場合や複数のインスタンスが実行されている場合は、より高いポートが使用されることがあります。
 
-* via the **GUI tool** (disabled by default)
+* **GUIツール**経由（デフォルトで無効）
 
-    This is mainly supported on Windows, but it may also work on Linux; macOS is unsupported.
+    これは主にWindowsでサポートされていますが、Linuxでも動作する可能性があります。macOSはサポートされていません。
 
-Both can be enabled, configured or disabled in Serena's configuration file (`serena_config.yml`, see above).
-If enabled, they will automatically be opened as soon as the Serena agent/MCP server is started.
-The web dashboard will display usage statistics of Serena's tools if you set  `record_tool_usage_stats: True` in your config.
+どちらもSerenaの設定ファイル（`serena_config.yml`、上記参照）で有効化、設定、無効化できます。
+有効にすると、Serenaエージェント/MCPサーバーが起動するとすぐに自動的に開きます。
+設定で`record_tool_usage_stats: True`を設定すると、WebダッシュボードにSerenaのツールの使用統計が表示されます。
 
-In addition to viewing logs, both tools allow to shut down the Serena agent.
-This function is provided, because clients like Claude Desktop may fail to terminate the MCP server subprocess
-when they themselves are closed.
+ログの表示に加えて、両方のツールでSerenaエージェントをシャットダウンできます。
+この機能は、Claude Desktopのようなクライアントが自身を閉じたときにMCPサーバーのサブプロセスを終了できない場合があるために提供されています。
 
-### Troubleshooting
+### トラブルシューティング
 
-Support for MCP Servers in Claude Desktop and the various MCP Server SDKs are relatively new developments and may display instabilities.
+Claude DesktopでのMCPサーバーのサポートおよびさまざまなMCPサーバーSDKは比較的新しい開発であり、不安定性を示す可能性があります。
 
-The working configuration of an MCP server may vary from platform to
-platform and from client to client. We recommend always using absolute paths, as relative paths may be sources of
-errors. The language server is running in a separate sub-process and is called with asyncio – sometimes
-a client may make it crash. If you have Serena's log window enabled, and it disappears, you'll know what happened.
+MCPサーバーの動作構成は、プラットフォームごと、
+クライアントごとに異なる場合があります。相対パスは
+エラーの原因となる可能性があるため、常に絶対パスを使用することをお勧めします。言語サーバーは別のサブプロセスで実行されており、asyncioで呼び出されます – 時々
+クライアントがクラッシュさせることがあります。Serenaのログウィンドウを有効にしていて、それが消えた場合は、何が起こったかがわかります。
 
-Some clients may not properly terminate MCP servers, look out for hanging python processes and terminate them manually, if needed.
+一部のクライアントはMCPサーバーを適切に終了しない場合があります。ハングしているpythonプロセスに注意し、必要に応じて手動で終了してください。
 
-## Comparison with Other Coding Agents
+## 他のコーディングエージェントとの比較
 
-To our knowledge, Serena is the first fully-featured coding agent where the
-entire functionality
-is available through an MCP server, thus not requiring API keys or
-subscriptions.
+私たちの知る限り、Serenaは、
+APIキーや
+サブスクリプションを必要とせずに、すべての機能が
+MCPサーバーを介して利用できる最初のフル機能のコーディングエージェントです。
 
-### Subscription-Based Coding Agents
+### サブスクリプションベースのコーディングエージェント
 
-Many prominent subscription-based coding agents are parts of IDEs like
-Windsurf, Cursor and VSCode.
-Serena's functionality is similar to Cursor's Agent, Windsurf's Cascade or
-VSCode's agent mode.
+多くの著名なサブスクリプションベースのコーディングエージェントは、
+Windsurf、Cursor、VSCodeなどのIDEの一部です。
+Serenaの機能は、Cursorのエージェント、WindsurfのCascade、または
+VSCodeのエージェントモードに似ています。
 
-Serena has the advantage of not requiring a subscription.
-A potential disadvantage is that it
-is not directly integrated into an IDE, so the inspection of newly written code
-is not as seamless.
+Serenaには、サブスクリプションが不要であるという利点があります。
+潜在的な欠点は、
+IDEに直接統合されていないため、新しく書かれたコードの検査が
+シームレスではないことです。
 
-More technical differences are:
+より技術的な違いは次のとおりです：
 
-* Serena is not bound to a specific IDE or CLI.
-  Serena's MCP server can be used with any MCP client (including some IDEs),
-  and the Agno-based agent provides additional ways of applying its functionality.
-* Serena is not bound to a specific large language model or API.
-* Serena navigates and edits code using a language server, so it has a symbolic
-  understanding of the code.
-  IDE-based tools often use a RAG-based or purely text-based approach, which is often
-  less powerful, especially for large codebases.
-* Serena is open-source and has a small codebase, so it can be easily extended
-  and modified.
+* Serenaは特定のIDEやCLIに縛られていません。
+  SerenaのMCPサーバーはどのMCPクライアント（一部のIDEを含む）でも使用でき、
+  Agnoベースのエージェントはその機能を適用する追加の方法を提供します。
+* Serenaは特定のLLMやAPIに縛られていません。
+* Serenaは言語サーバーを使用してコードをナビゲートおよび編集するため、コードのシンボリックな
+  理解を持っています。
+  IDEベースのツールは、多くの場合、RAGベースまたは純粋にテキストベースのアプローチを使用しており、これは
+  特に大規模なコードベースではあまり強力ではありません。
+* Serenaはオープンソースでコードベースが小さいため、簡単に拡張および
+  変更できます。
 
-### API-Based Coding Agents
+### APIベースのコーディングエージェント
 
-An alternative to subscription-based agents are API-based agents like Claude
-Code, Cline, Aider, Roo Code and others, where the usage costs map directly
-to the API costs of the underlying LLM.
-Some of them (like Cline) can even be included in IDEs as an extension.
-They are often very powerful and their main downside are the (potentially very
-high) API costs.
+サブスクリプションベースのエージェントの代替案は、Claude
+Code、Cline、Aider、Roo CodeなどのAPIベースのエージェントであり、使用コストは基盤となるLLMのAPIコストに直接対応します。
+それらのいくつか（Clineなど）は、拡張機能としてIDEに含めることさえできます。
+それらはしばしば非常に強力であり、主な欠点は（潜在的に非常に高い）APIコストです。
 
-Serena itself can be used as an API-based agent (see the section on Agno above).
-We have not yet written a CLI tool or a
-dedicated IDE extension for Serena (and there is probably no need for the latter, as
-Serena can already be used with any IDE that supports MCP servers).
-If there is demand for a Serena as a CLI tool like Claude Code, we will
-consider writing one.
+Serena自体はAPIベースのエージェントとして使用できます（上記のAgnoに関するセクションを参照）。
+私たちはまだSerena用のCLIツールや
+専用のIDE拡張機能を書いていません（後者については、
+SerenaはすでにMCPサーバーをサポートするどのIDEでも使用できるため、おそらく必要ないでしょう）。
+Claude CodeのようなCLIツールとしてのSerenaの需要があれば、
+書くことを検討します。
 
-The main difference between Serena and other API-based agents is that Serena can
-also be used as an MCP server, thus not requiring
-an API key and bypassing the API costs. This is a unique feature of Serena.
+Serenaと他のAPIベースのエージェントの主な違いは、Serenaは
+MCPサーバーとしても使用できるため、
+APIキーを必要とせず、APIコストを回避できることです。これはSerenaのユニークな機能です。
 
-### Other MCP-Based Coding Agents
+### その他のMCPベースのコーディングエージェント
 
-There are other MCP servers designed for coding, like [DesktopCommander](https://github.com/wonderwhy-er/DesktopCommanderMCP) and
-[codemcp](https://github.com/ezyang/codemcp).
-However, to the best of our knowledge, none of them provide semantic code
-retrieval and editing tools; they rely purely on text-based analysis.
-It is the integration of language servers and the MCP that makes Serena unique
-and so powerful for challenging coding tasks, especially in the context of
-larger codebases.
+[DesktopCommander](https://github.com/wonderwhy-er/DesktopCommanderMCP)や
+[codemcp](https://github.com/ezyang/codemcp)など、コーディング用に設計された他のMCPサーバーがあります。
+しかし、私たちの知る限り、それらのいずれもセマンティックなコード
+検索および編集ツールを提供していません。それらは純粋にテキストベースの分析に依存しています。
+言語サーバーとMCPの統合こそが、Serenaをユニークにし、
+特に大規模なコードベースの文脈で、困難なコーディングタスクに対して非常に強力にするものです。
 
-## Acknowledgements
+## 謝辞
 
-We built Serena on top of multiple existing open-source technologies, the most important ones being:
+Serenaは、いくつかの既存のオープンソース技術の上に構築しました。最も重要なものは次のとおりです：
 
-1. [multilspy](https://github.com/microsoft/multilspy).
-   A library which wraps language server implementations and adapts them for interaction via Python
-   and which provided the basis for our library Solid-LSP (src/solidlsp).
-   Solid-LSP provides pure synchronous LSP calls and extends the original library with the symbolic logic
-   that Serena required.
+1. [multilspy](https://github.com/microsoft/multilspy)。
+   言語サーバー実装をラップし、Pythonを介した対話用に適応させるライブラリで、
+   私たちのライブラリSolid-LSP（src/solidlsp）の基礎を提供しました。
+   Solid-LSPは純粋な同期LSP呼び出しを提供し、Serenaが必要とするシンボリックロジックで
+   元のライブラリを拡張します。
 2. [Python MCP SDK](https://github.com/modelcontextprotocol/python-sdk)
-3. [Agno](https://github.com/agno-agi/agno) and
-   the associated [agent-ui](https://github.com/agno-agi/agent-ui),
-   which we use to allow Serena to work with any model, beyond the ones
-   supporting the MCP.
-4. All the language servers that we use through Solid-LSP.
+3. [Agno](https://github.com/agno-agi/agno)および
+   関連する[agent-ui](https://github.com/agno-agi/agent-ui)。
+   これらを使用して、SerenaがMCPをサポートするモデルを超えて、
+   どのモデルでも動作できるようにします。
+4. Solid-LSPを通じて使用するすべての言語サーバー。
 
-Without these projects, Serena would not have been possible (or would have been significantly more difficult to build).
+これらのプロジェクトがなければ、Serenaは不可能だったでしょう（または、構築が大幅に困難だったでしょう）。
 
-## Customizing and Extending Serena
+## Serenaのカスタマイズと拡張
 
-It is straightforward to extend Serena's AI functionality with your own ideas.
-Simply implement a new tool by subclassing
-`serena.agent.Tool` and implement the `apply` method with a signature
-that matches the tool's requirements.
-Once implemented, `SerenaAgent` will automatically have access to the new tool.
+SerenaのAI機能を独自のアイデアで拡張するのは簡単です。
+`serena.agent.Tool`をサブクラス化して新しいツールを実装し、
+ツールの要件に一致するシグネチャで`apply`メソッドを実装するだけです。
+実装されると、`SerenaAgent`は自動的に新しいツールにアクセスできるようになります。
 
-It is also relatively straightforward to add [support for a new programming language](/.serena/memories/adding_new_language_support_guide.md).
+[新しいプログラミング言語のサポートを追加する](/.serena/memories/adding_new_language_support_guide.md)のも比較的簡単です。
 
-We look forward to seeing what the community will come up with!
-For details on contributing, see [contributing guidelines](/CONTRIBUTING.md).
+コミュニティが何を思いつくか楽しみにしています！
+貢献の詳細については、[貢献ガイドライン](/CONTRIBUTING.md)を参照してください。
 
-## List of Tools
+## ツール一覧
 
-Here is the list of Serena's default tools with a short description (output of `uv run serena tools list`):
+以下は、Serenaのデフォルトツールのリストと簡単な説明です（`uv run serena tools list`の出力）：
 
-* `activate_project`: Activates a project by name.
-* `check_onboarding_performed`: Checks whether project onboarding was already performed.
-* `create_text_file`: Creates/overwrites a file in the project directory.
-* `delete_memory`: Deletes a memory from Serena's project-specific memory store.
-* `execute_shell_command`: Executes a shell command.
-* `find_file`: Finds files in the given relative paths
-* `find_referencing_symbols`: Finds symbols that reference the symbol at the given location (optionally filtered by type).
-* `find_symbol`: Performs a global (or local) search for symbols with/containing a given name/substring (optionally filtered by type).
-* `get_symbols_overview`: Gets an overview of the top-level symbols defined in a given file.
-* `insert_after_symbol`: Inserts content after the end of the definition of a given symbol.
-* `insert_before_symbol`: Inserts content before the beginning of the definition of a given symbol.
-* `list_dir`: Lists files and directories in the given directory (optionally with recursion).
-* `list_memories`: Lists memories in Serena's project-specific memory store.
-* `onboarding`: Performs onboarding (identifying the project structure and essential tasks, e.g. for testing or building).
-* `prepare_for_new_conversation`: Provides instructions for preparing for a new conversation (in order to continue with the necessary context).
-* `read_file`: Reads a file within the project directory.
-* `read_memory`: Reads the memory with the given name from Serena's project-specific memory store.
-* `replace_regex`: Replaces content in a file by using regular expressions.
-* `replace_symbol_body`: Replaces the full definition of a symbol.
-* `search_for_pattern`: Performs a search for a pattern in the project.
-* `think_about_collected_information`: Thinking tool for pondering the completeness of collected information.
-* `think_about_task_adherence`: Thinking tool for determining whether the agent is still on track with the current task.
-* `think_about_whether_you_are_done`: Thinking tool for determining whether the task is truly completed.
-* `write_memory`: Writes a named memory (for future reference) to Serena's project-specific memory store.
+* `activate_project`: 名前でプロジェクトをアクティブにします。
+* `check_onboarding_performed`: プロジェクトのオンボーディングが既に実行されたかどうかを確認します。
+* `create_text_file`: プロジェクトディレクトリにファイルを作成/上書きします。
+* `delete_memory`: Serenaのプロジェクト固有のメモリストアからメモリを削除します。
+* `execute_shell_command`: シェルコマンドを実行します。
+* `find_file`: 指定された相対パスでファイルを検索します。
+* `find_referencing_symbols`: 指定された場所のシンボルを参照しているシンボルを検索します（オプションで型でフィルタリング）。
+* `find_symbol`: 指定された名前/部分文字列を持つシンボルをグローバル（またはローカル）に検索します（オプションで型でフィルタリング）。
+* `get_symbols_overview`: 指定されたファイルで定義されているトップレベルシンボルの概要を取得します。
+* `insert_after_symbol`: 指定されたシンボルの定義の末尾にコンテンツを挿入します。
+* `insert_before_symbol`: 指定されたシンボルの定義の先頭にコンテンツを挿入します。
+* `list_dir`: 指定されたディレクトリのファイルとディレクトリを一覧表示します（オプションで再帰的に）。
+* `list_memories`: Serenaのプロジェクト固有のメモリストアにあるメモリを一覧表示します。
+* `onboarding`: オンボーディングを実行します（プロジェクト構造と、テストやビルドなどの本質的なタスクを特定します）。
+* `prepare_for_new_conversation`: 新しい会話の準備のための指示を提供します（必要なコンテキストで続行するため）。
+* `read_file`: プロジェクトディレクトリ内のファイルを読み取ります。
+* `read_memory`: Serenaのプロジェクト固有のメモリストアから指定された名前のメモリを読み取ります。
+* `replace_regex`: 正規表現を使用してファイル内のコンテンツを置換します。
+* `replace_symbol_body`: シンボルの完全な定義を置換します。
+* `search_for_pattern`: プロジェクト内でパターンを検索します。
+* `think_about_collected_information`: 収集された情報の完全性について考えるための思考ツール。
+* `think_about_task_adherence`: エージェントが現在のタスクにまだ沿っているかどうかを判断するための思考ツール。
+* `think_about_whether_you_are_done`: タスクが本当に完了したかどうかを判断するための思考ツール。
+* `write_memory`: 名前付きメモリ（将来の参照用）をSerenaのプロジェクト固有のメモリストアに書き込みます。
 
-There are several tools that are disabled by default, and have to be enabled explicitly, e.g., through the context or modes.
-Note that several of our default contexts do enable some of these tools. For example, the `desktop-app` context enables the `execute_shell_command` tool.
+デフォルトで無効になっており、コンテキストやモードなどを通じて明示的に有効にする必要があるツールがいくつかあります。
+デフォルトのコンテキストのいくつかがこれらのツールの一部を有効にすることに注意してください。例えば、`desktop-app`コンテキストは`execute_shell_command`ツールを有効にします。
 
-The full list of optional tools is (output of `uv run serena tools list --only-optional`):
+オプションツールの完全なリストは次のとおりです（`uv run serena tools list --only-optional`の出力）：
 
-* `delete_lines`: Deletes a range of lines within a file.
-* `get_current_config`: Prints the current configuration of the agent, including the active and available projects, tools, contexts, and modes.
-* `initial_instructions`: Gets the initial instructions for the current project.
-    Should only be used in settings where the system prompt cannot be set,
-    e.g. in clients you have no control over, like Claude Desktop.
-* `insert_at_line`: Inserts content at a given line in a file.
-* `jet_brains_find_referencing_symbols`: Finds symbols that reference the given symbol
-* `jet_brains_find_symbol`: Performs a global (or local) search for symbols with/containing a given name/substring (optionally filtered by type).
-* `jet_brains_get_symbols_overview`: Retrieves an overview of the top-level symbols within a specified file
-* `remove_project`: Removes a project from the Serena configuration.
-* `replace_lines`: Replaces a range of lines within a file with new content.
-* `restart_language_server`: Restarts the language server, may be necessary when edits not through Serena happen.
-* `summarize_changes`: Provides instructions for summarizing the changes made to the codebase.
-* `switch_modes`: Activates modes by providing a list of their names
+* `delete_lines`: ファイル内の行の範囲を削除します。
+* `get_current_config`: アクティブおよび利用可能なプロジェクト、ツール、コンテキスト、モードなど、エージェントの現在の設定を出力します。
+* `initial_instructions`: 現在のプロジェクトの初期指示を取得します。
+    システムプロンプトを設定できない設定（例：Claude Desktopのように制御できないクライアント）でのみ使用する必要があります。
+* `insert_at_line`: ファイルの指定された行にコンテンツを挿入します。
+* `jet_brains_find_referencing_symbols`: 指定されたシンボルを参照しているシンボルを検索します。
+* `jet_brains_find_symbol`: 指定された名前/部分文字列を持つシンボルをグローバル（またはローカル）に検索します（オプションで型でフィルタリング）。
+* `jet_brains_get_symbols_overview`: 指定されたファイル内のトップレベルシンボルの概要を取得します。
+* `remove_project`: Serena設定からプロジェクトを削除します。
+* `replace_lines`: ファイル内の行の範囲を新しいコンテンツで置換します。
+* `restart_language_server`: 言語サーバーを再起動します。Serenaを介さない編集が行われた場合に必要になることがあります。
+* `summarize_changes`: コードベースに加えられた変更を要約するための指示を提供します。
+* `switch_modes`: 名前のリストを提供してモードをアクティブにします。

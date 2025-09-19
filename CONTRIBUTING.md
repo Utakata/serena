@@ -1,37 +1,32 @@
-# Contributing to Serena
+# Serenaへの貢献
 
-Serena is under active development. We are just discovering what it can do and where the limitations lie.
+Serenaは活発に開発中です。私たちは、Serenaに何ができるのか、そしてどこに限界があるのかを発見している最中です。
 
-Feel free to share your learnings by opening new issues, feature requests and extensions.
+新しいissue、機能リクエスト、拡張機能を開いて、あなたの学びを自由に共有してください。
 
-## Developer Environment Setup
+## 開発環境のセットアップ
 
-You can have a local setup via `uv` or a docker interpreter-based setup. 
-The repository is also configured to seamlessly work within a GitHub Codespace. See the instructions
-for the various setup scenarios below.
+`uv`によるローカルセットアップ、またはdockerインタプリタベースのセットアップが可能です。
+リポジトリは、GitHub Codespace内でシームレスに動作するようにも設定されています。さまざまなセットアップシナリオの手順については、以下を参照してください。
 
-Independently of how the setup was done, the virtual environment can be 
-created and activated via `uv` (see below), and the various tasks like formatting, testing, and documentation building
-can be executed using `poe`. For example, `poe format` will format the code, including the 
-notebooks. Just run `poe` to see the available commands.
+セットアップの方法に関係なく、仮想環境は`uv`を介して作成およびアクティブ化でき（下記参照）、フォーマット、テスト、ドキュメント作成などのさまざまなタスクは`poe`を使用して実行できます。例えば、`poe format`はノートブックを含むコードをフォーマットします。`poe`を実行するだけで、利用可能なコマンドが表示されます。
 
-### Python (uv) setup
+### Python (uv) セットアップ
 
-You can install a virtual environment with the required as follows
+必要な仮想環境は、次のようにインストールできます。
 
-1. Create a new virtual environment: `uv venv`
-2. Activate the environment:
-    * On Linux/Unix/macOS or Windows with Git Bash: `source .venv/bin/activate`
-    * On Windows outside of Git Bash: `.venv\Scripts\activate.bat` (in cmd/ps) or `source .venv/Scripts/activate` (in git-bash) 
-3. Install the required packages with all extras: `uv pip install --all-extras -r pyproject.toml -e .`
+1. 新しい仮想環境を作成します: `uv venv`
+2. 環境をアクティブにします:
+    * Linux/Unix/macOSまたはWindowsのGit Bashの場合: `source .venv/bin/activate`
+    * Git Bash以外のWindowsの場合: `.venv\Scripts\activate.bat` (cmd/ps) または `source .venv\Scripts\activate` (git-bash)
+3. 必要なすべての追加パッケージをインストールします: `uv pip install --all-extras -r pyproject.toml -e .`
 
-## Running Tools Locally
+## ツールをローカルで実行する
 
-The Serena tools (and in fact all Serena code) can be executed without an LLM, and also without
-any MCP specifics (though you can use the mcp inspector, if you want).
+Serenaのツール（そして実際にはすべてのSerenaのコード）は、LLMなしで、またMCPの仕様なしで実行できます（ただし、必要に応じてmcpインスペクタを使用できます）。
 
-An example script for running tools is provided in [scripts/demo_run_tools.py](scripts/demo_run_tools.py).
+ツールを実行するためのサンプルスクリプトは[scripts/demo_run_tools.py](scripts/demo_run_tools.py)にあります。
 
-## Adding a New Supported Language
+## 新しいサポート言語の追加
 
-See the corresponding [memory](.serena/memories/adding_new_language_support_guide.md).
+対応する[メモリ](.serena/memories/adding_new_language_support_guide.md)を参照してください。

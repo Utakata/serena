@@ -97,18 +97,18 @@ class AutoRegisteringGroup(click.Group):
 
 
 class TopLevelCommands(AutoRegisteringGroup):
-    """Root CLI group containing the core Serena commands."""
+    """Serenaのコアコマンドを含むルートCLIグループ。"""
 
     def __init__(self) -> None:
-        super().__init__(name="serena", help="Serena CLI commands. You can run `<command> --help` for more info on each command.")
+        super().__init__(name="serena", help="Serena CLIコマンド。各コマンドの詳細については、`<command> --help`を実行してください。")
 
     @staticmethod
-    @click.command("start-mcp-server", help="Starts the Serena MCP server.")
-    @click.option("--project", "project", type=PROJECT_TYPE, default=None, help="Path or name of project to activate at startup.")
-    @click.option("--project-file", "project", type=PROJECT_TYPE, default=None, help="[DEPRECATED] Use --project instead.")
+    @click.command("start-mcp-server", help="Serena MCPサーバーを起動します。")
+    @click.option("--project", "project", type=PROJECT_TYPE, default=None, help="起動時にアクティブ化するプロジェクトのパスまたは名前。")
+    @click.option("--project-file", "project", type=PROJECT_TYPE, default=None, help="[非推奨] 代わりに--projectを使用してください。")
     @click.argument("project_file_arg", type=PROJECT_TYPE, required=False, default=None, metavar="")
     @click.option(
-        "--context", type=str, default=DEFAULT_CONTEXT, show_default=True, help="Built-in context name or path to custom context YAML."
+        "--context", type=str, default=DEFAULT_CONTEXT, show_default=True, help="組み込みのコンテキスト名またはカスタムコンテキストYAMLへのパス。"
     )
     @click.option(
         "--mode",
@@ -117,21 +117,21 @@ class TopLevelCommands(AutoRegisteringGroup):
         multiple=True,
         default=DEFAULT_MODES,
         show_default=True,
-        help="Built-in mode names or paths to custom mode YAMLs.",
+        help="組み込みのモード名またはカスタムモードYAMLへのパス。",
     )
-    @click.option("--transport", type=click.Choice(["stdio", "sse"]), default="stdio", show_default=True, help="Transport protocol.")
+    @click.option("--transport", type=click.Choice(["stdio", "sse"]), default="stdio", show_default=True, help="トランスポートプロトコル。")
     @click.option("--host", type=str, default="0.0.0.0", show_default=True)
     @click.option("--port", type=int, default=8000, show_default=True)
-    @click.option("--enable-web-dashboard", type=bool, is_flag=False, default=None, help="Override dashboard setting in config.")
-    @click.option("--enable-gui-log-window", type=bool, is_flag=False, default=None, help="Override GUI log window setting in config.")
+    @click.option("--enable-web-dashboard", type=bool, is_flag=False, default=None, help="設定ファイル内のダッシュボード設定を上書きします。")
+    @click.option("--enable-gui-log-window", type=bool, is_flag=False, default=None, help="設定ファイル内のGUIログウィンドウ設定を上書きします。")
     @click.option(
         "--log-level",
         type=click.Choice(["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]),
         default=None,
-        help="Override log level in config.",
+        help="設定ファイル内のログレベルを上書きします。",
     )
-    @click.option("--trace-lsp-communication", type=bool, is_flag=False, default=None, help="Whether to trace LSP communication.")
-    @click.option("--tool-timeout", type=float, default=None, help="Override tool execution timeout in config.")
+    @click.option("--trace-lsp-communication", type=bool, is_flag=False, default=None, help="LSP通信をトレースするかどうか。")
+    @click.option("--tool-timeout", type=float, default=None, help="設定ファイル内のツール実行タイムアウトを上書きします。")
     def start_mcp_server(
         project: str | None,
         project_file_arg: str | None,
@@ -163,8 +163,8 @@ class TopLevelCommands(AutoRegisteringGroup):
         file_handler.formatter = formatter
         Logger.root.addHandler(file_handler)
 
-        log.info("Initializing Serena MCP server")
-        log.info("Storing logs in %s", log_path)
+        log.info("Serena MCPサーバーを初期化しています")
+        log.info("ログを %s に保存しています", log_path)
         project_file = project_file_arg or project
         factory = SerenaMCPFactorySingleProcess(context=context, project=project_file, memory_log_handler=memory_log_handler)
         server = factory.create_mcp_server(
@@ -179,24 +179,24 @@ class TopLevelCommands(AutoRegisteringGroup):
         )
         if project_file_arg:
             log.warning(
-                "Positional project arg is deprecated; use --project instead. Used: %s",
+                "位置指定のプロジェクト引数は非推奨です。代わりに--projectを使用してください。使用された引数: %s",
                 project_file,
             )
-        log.info("Starting MCP server …")
+        log.info("MCPサーバーを起動しています…")
         server.run(transport=transport)
 
     @staticmethod
-    @click.command("print-system-prompt", help="Print the system prompt for a project.")
+    @click.command("print-system-prompt", help="プロジェクトのシステムプロンプトを出力します。")
     @click.argument("project", type=click.Path(exists=True), default=os.getcwd(), required=False)
     @click.option(
         "--log-level",
         type=click.Choice(["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]),
         default="WARNING",
-        help="Log level for prompt generation.",
+        help="プロンプト生成のログレベル。",
     )
-    @click.option("--only-instructions", is_flag=True, help="Print only the initial instructions, without prefix/postfix.")
+    @click.option("--only-instructions", is_flag=True, help="接頭辞/接尾辞なしで、初期指示のみを出力します。")
     @click.option(
-        "--context", type=str, default=DEFAULT_CONTEXT, show_default=True, help="Built-in context name or path to custom context YAML."
+        "--context", type=str, default=DEFAULT_CONTEXT, show_default=True, help="組み込みのコンテキスト名またはカスタムコンテキストYAMLへのパス。"
     )
     @click.option(
         "--mode",
@@ -205,11 +205,11 @@ class TopLevelCommands(AutoRegisteringGroup):
         multiple=True,
         default=DEFAULT_MODES,
         show_default=True,
-        help="Built-in mode names or paths to custom mode YAMLs.",
+        help="組み込みのモード名またはカスタムモードYAMLへのパス。",
     )
     def print_system_prompt(project: str, log_level: str, only_instructions: bool, context: str, modes: tuple[str, ...]) -> None:
-        prefix = "You will receive access to Serena's symbolic tools. Below are instructions for using them, take them into account."
-        postfix = "You begin by acknowledging that you understood the above instructions and are ready to receive tasks."
+        prefix = "Serenaのシンボリックツールへのアクセスが提供されます。以下にその使用方法の説明がありますので、考慮してください。"
+        postfix = "上記の指示を理解し、タスクを受け取る準備ができたことを確認することから始めます。"
         from serena.tools.workflow_tools import InitialInstructionsTool
 
         lvl = logging.getLevelNamesMapping()[log_level.upper()]
@@ -231,36 +231,36 @@ class TopLevelCommands(AutoRegisteringGroup):
 
 
 class ModeCommands(AutoRegisteringGroup):
-    """Group for 'mode' subcommands."""
+    """'mode'サブコマンドのグループ。"""
 
     def __init__(self) -> None:
-        super().__init__(name="mode", help="Manage Serena modes. You can run `mode <command> --help` for more info on each command.")
+        super().__init__(name="mode", help="Serenaモードを管理します。各コマンドの詳細については、`mode <command> --help`を実行してください。")
 
     @staticmethod
-    @click.command("list", help="List available modes.")
+    @click.command("list", help="利用可能なモードを一覧表示します。")
     def list() -> None:
         mode_names = SerenaAgentMode.list_registered_mode_names()
         max_len_name = max(len(name) for name in mode_names) if mode_names else 20
         for name in mode_names:
             mode_yml_path = SerenaAgentMode.get_path(name)
             is_internal = Path(mode_yml_path).is_relative_to(SERENAS_OWN_MODE_YAMLS_DIR)
-            descriptor = "(internal)" if is_internal else f"(at {mode_yml_path})"
+            descriptor = "(internal)" if is_internal else f"({mode_yml_path} にあります)"
             name_descr_string = f"{name:<{max_len_name + 4}}{descriptor}"
             click.echo(name_descr_string)
 
     @staticmethod
-    @click.command("create", help="Create a new mode or copy an internal one.")
+    @click.command("create", help="新しいモードを作成するか、内部モードをコピーします。")
     @click.option(
         "--name",
         "-n",
         type=str,
         default=None,
-        help="Name for the new mode. If --from-internal is passed may be left empty to create a mode of the same name, which will then override the internal mode.",
+        help="新しいモードの名前。--from-internalが渡された場合、同じ名前のモードを作成するために空のままにすることができ、その場合、内部モードが上書きされます。",
     )
-    @click.option("--from-internal", "from_internal", type=str, default=None, help="Copy from an internal mode.")
+    @click.option("--from-internal", "from_internal", type=str, default=None, help="内部モードからコピーします。")
     def create(name: str, from_internal: str) -> None:
         if not (name or from_internal):
-            raise click.UsageError("Provide at least one of --name or --from-internal.")
+            raise click.UsageError("--nameまたは--from-internalの少なくとも1つを提供してください。")
         mode_name = name or from_internal
         dest = os.path.join(USER_MODE_YAMLS_DIR, f"{mode_name}.yml")
         src = (
@@ -270,74 +270,74 @@ class ModeCommands(AutoRegisteringGroup):
         )
         if not os.path.exists(src):
             raise FileNotFoundError(
-                f"Internal mode '{from_internal}' not found in {SERENAS_OWN_MODE_YAMLS_DIR}. Available modes: {SerenaAgentMode.list_registered_mode_names()}"
+                f"内部モード '{from_internal}' が {SERENAS_OWN_MODE_YAMLS_DIR} に見つかりません。利用可能なモード: {SerenaAgentMode.list_registered_mode_names()}"
             )
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         shutil.copyfile(src, dest)
-        click.echo(f"Created mode '{mode_name}' at {dest}")
+        click.echo(f"モード '{mode_name}' を {dest} に作成しました")
         _open_in_editor(dest)
 
     @staticmethod
-    @click.command("edit", help="Edit a custom mode YAML file.")
+    @click.command("edit", help="カスタムモードのYAMLファイルを編集します。")
     @click.argument("mode_name")
     def edit(mode_name: str) -> None:
         path = os.path.join(USER_MODE_YAMLS_DIR, f"{mode_name}.yml")
         if not os.path.exists(path):
             if mode_name in SerenaAgentMode.list_registered_mode_names(include_user_modes=False):
                 click.echo(
-                    f"Mode '{mode_name}' is an internal mode and cannot be edited directly. "
-                    f"Use 'mode create --from-internal {mode_name}' to create a custom mode that overrides it before editing."
+                    f"モード '{mode_name}' は内部モードであり、直接編集することはできません。"
+                    f"編集する前に 'mode create --from-internal {mode_name}' を使用して、それを上書きするカスタムモードを作成してください。"
                 )
             else:
-                click.echo(f"Custom mode '{mode_name}' not found. Create it with: mode create --name {mode_name}.")
+                click.echo(f"カスタムモード '{mode_name}' が見つかりません。'mode create --name {mode_name}' で作成してください。")
             return
         _open_in_editor(path)
 
     @staticmethod
-    @click.command("delete", help="Delete a custom mode file.")
+    @click.command("delete", help="カスタムモードファイルを削除します。")
     @click.argument("mode_name")
     def delete(mode_name: str) -> None:
         path = os.path.join(USER_MODE_YAMLS_DIR, f"{mode_name}.yml")
         if not os.path.exists(path):
-            click.echo(f"Custom mode '{mode_name}' not found.")
+            click.echo(f"カスタムモード '{mode_name}' が見つかりません。")
             return
         os.remove(path)
-        click.echo(f"Deleted custom mode '{mode_name}'.")
+        click.echo(f"カスタムモード '{mode_name}' を削除しました。")
 
 
 class ContextCommands(AutoRegisteringGroup):
-    """Group for 'context' subcommands."""
+    """'context'サブコマンドのグループ。"""
 
     def __init__(self) -> None:
         super().__init__(
-            name="context", help="Manage Serena contexts. You can run `context <command> --help` for more info on each command."
+            name="context", help="Serenaコンテキストを管理します。各コマンドの詳細については、`context <command> --help`を実行してください。"
         )
 
     @staticmethod
-    @click.command("list", help="List available contexts.")
+    @click.command("list", help="利用可能なコンテキストを一覧表示します。")
     def list() -> None:
         context_names = SerenaAgentContext.list_registered_context_names()
         max_len_name = max(len(name) for name in context_names) if context_names else 20
         for name in context_names:
             context_yml_path = SerenaAgentContext.get_path(name)
             is_internal = Path(context_yml_path).is_relative_to(SERENAS_OWN_CONTEXT_YAMLS_DIR)
-            descriptor = "(internal)" if is_internal else f"(at {context_yml_path})"
+            descriptor = "(internal)" if is_internal else f"({context_yml_path} にあります)"
             name_descr_string = f"{name:<{max_len_name + 4}}{descriptor}"
             click.echo(name_descr_string)
 
     @staticmethod
-    @click.command("create", help="Create a new context or copy an internal one.")
+    @click.command("create", help="新しいコンテキストを作成するか、内部コンテキストをコピーします。")
     @click.option(
         "--name",
         "-n",
         type=str,
         default=None,
-        help="Name for the new context. If --from-internal is passed may be left empty to create a context of the same name, which will then override the internal context",
+        help="新しいコンテキストの名前。--from-internalが渡された場合、同じ名前のコンテキストを作成するために空のままにすることができ、その場合、内部コンテキストが上書きされます。",
     )
-    @click.option("--from-internal", "from_internal", type=str, default=None, help="Copy from an internal context.")
+    @click.option("--from-internal", "from_internal", type=str, default=None, help="内部コンテキストからコピーします。")
     def create(name: str, from_internal: str) -> None:
         if not (name or from_internal):
-            raise click.UsageError("Provide at least one of --name or --from-internal.")
+            raise click.UsageError("--nameまたは--from-internalの少なくとも1つを提供してください。")
         ctx_name = name or from_internal
         dest = os.path.join(USER_CONTEXT_YAMLS_DIR, f"{ctx_name}.yml")
         src = (
@@ -347,50 +347,50 @@ class ContextCommands(AutoRegisteringGroup):
         )
         if not os.path.exists(src):
             raise FileNotFoundError(
-                f"Internal context '{from_internal}' not found in {SERENAS_OWN_CONTEXT_YAMLS_DIR}. Available contexts: {SerenaAgentContext.list_registered_context_names()}"
+                f"内部コンテキスト '{from_internal}' が {SERENAS_OWN_CONTEXT_YAMLS_DIR} に見つかりません。利用可能なコンテキスト: {SerenaAgentContext.list_registered_context_names()}"
             )
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         shutil.copyfile(src, dest)
-        click.echo(f"Created context '{ctx_name}' at {dest}")
+        click.echo(f"コンテキスト '{ctx_name}' を {dest} に作成しました")
         _open_in_editor(dest)
 
     @staticmethod
-    @click.command("edit", help="Edit a custom context YAML file.")
+    @click.command("edit", help="カスタムコンテキストのYAMLファイルを編集します。")
     @click.argument("context_name")
     def edit(context_name: str) -> None:
         path = os.path.join(USER_CONTEXT_YAMLS_DIR, f"{context_name}.yml")
         if not os.path.exists(path):
             if context_name in SerenaAgentContext.list_registered_context_names(include_user_contexts=False):
                 click.echo(
-                    f"Context '{context_name}' is an internal context and cannot be edited directly. "
-                    f"Use 'context create --from-internal {context_name}' to create a custom context that overrides it before editing."
+                    f"コンテキスト '{context_name}' は内部コンテキストであり、直接編集することはできません。"
+                    f"編集する前に 'context create --from-internal {context_name}' を使用して、それを上書きするカスタムコンテキストを作成してください。"
                 )
             else:
-                click.echo(f"Custom context '{context_name}' not found. Create it with: context create --name {context_name}.")
+                click.echo(f"カスタムコンテキスト '{context_name}' が見つかりません。'context create --name {context_name}' で作成してください。")
             return
         _open_in_editor(path)
 
     @staticmethod
-    @click.command("delete", help="Delete a custom context file.")
+    @click.command("delete", help="カスタムコンテキストファイルを削除します。")
     @click.argument("context_name")
     def delete(context_name: str) -> None:
         path = os.path.join(USER_CONTEXT_YAMLS_DIR, f"{context_name}.yml")
         if not os.path.exists(path):
-            click.echo(f"Custom context '{context_name}' not found.")
+            click.echo(f"カスタムコンテキスト '{context_name}' が見つかりません。")
             return
         os.remove(path)
-        click.echo(f"Deleted custom context '{context_name}'.")
+        click.echo(f"カスタムコンテキスト '{context_name}' を削除しました。")
 
 
 class SerenaConfigCommands(AutoRegisteringGroup):
-    """Group for 'config' subcommands."""
+    """'config'サブコマンドのグループ。"""
 
     def __init__(self) -> None:
-        super().__init__(name="config", help="Manage Serena configuration.")
+        super().__init__(name="config", help="Serenaの設定を管理します。")
 
     @staticmethod
     @click.command(
-        "edit", help="Edit serena_config.yml in your default editor. Will create a config file from the template if no config is found."
+        "edit", help="デフォルトのエディタでserena_config.ymlを編集します。設定ファイルが見つからない場合は、テンプレートから作成されます。"
     )
     def edit() -> None:
         config_path = os.path.join(SERENA_MANAGED_DIR_IN_HOME, "serena_config.yml")
@@ -400,51 +400,51 @@ class SerenaConfigCommands(AutoRegisteringGroup):
 
 
 class ProjectCommands(AutoRegisteringGroup):
-    """Group for 'project' subcommands."""
+    """'project'サブコマンドのグループ。"""
 
     def __init__(self) -> None:
         super().__init__(
-            name="project", help="Manage Serena projects. You can run `project <command> --help` for more info on each command."
+            name="project", help="Serenaプロジェクトを管理します。各コマンドの詳細については、`project <command> --help`を実行してください。"
         )
 
     @staticmethod
-    @click.command("generate-yml", help="Generate a project.yml file.")
+    @click.command("generate-yml", help="project.ymlファイルを生成します。")
     @click.argument("project_path", type=click.Path(exists=True, file_okay=False), default=os.getcwd())
-    @click.option("--language", type=str, default=None, help="Programming language; inferred if not specified.")
+    @click.option("--language", type=str, default=None, help="プログラミング言語。指定しない場合は推測されます。")
     def generate_yml(project_path: str, language: str | None = None) -> None:
         yml_path = os.path.join(project_path, ProjectConfig.rel_path_to_project_yml())
         if os.path.exists(yml_path):
-            raise FileExistsError(f"Project file {yml_path} already exists.")
+            raise FileExistsError(f"プロジェクトファイル {yml_path} は既に存在します。")
         lang_inst = None
         if language:
             try:
                 lang_inst = Language[language.upper()]
             except KeyError:
                 all_langs = [l.name.lower() for l in Language.iter_all(include_experimental=True)]
-                raise ValueError(f"Unknown language '{language}'. Supported: {all_langs}")
+                raise ValueError(f"不明な言語 '{language}'。サポートされている言語: {all_langs}")
         generated_conf = ProjectConfig.autogenerate(project_root=project_path, project_language=lang_inst)
-        print(f"Generated project.yml with language {generated_conf.language.value} at {yml_path}.")
+        print(f"言語 {generated_conf.language.value} のproject.ymlを {yml_path} に生成しました。")
 
     @staticmethod
-    @click.command("index", help="Index a project by saving symbols to the LSP cache.")
+    @click.command("index", help="シンボルをLSPキャッシュに保存してプロジェクトをインデックス化します。")
     @click.argument("project", type=click.Path(exists=True), default=os.getcwd(), required=False)
     @click.option(
         "--log-level",
         type=click.Choice(["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]),
         default="WARNING",
-        help="Log level for indexing.",
+        help="インデックス作成のログレベル。",
     )
-    @click.option("--timeout", type=float, default=10, help="Timeout for indexing a single file.")
+    @click.option("--timeout", type=float, default=10, help="単一ファイルのインデックス作成のタイムアウト。")
     def index(project: str, log_level: str, timeout: float) -> None:
         ProjectCommands._index_project(project, log_level, timeout=timeout)
 
     @staticmethod
-    @click.command("index-deprecated", help="Deprecated alias for 'serena project index'.")
+    @click.command("index-deprecated", help="非推奨のエイリアス 'serena project index'。")
     @click.argument("project", type=click.Path(exists=True), default=os.getcwd(), required=False)
     @click.option("--log-level", type=click.Choice(["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]), default="WARNING")
-    @click.option("--timeout", type=float, default=10, help="Timeout for indexing a single file.")
+    @click.option("--timeout", type=float, default=10, help="単一ファイルのインデックス作成のタイムアウト。")
     def index_deprecated(project: str, log_level: str, timeout: float) -> None:
-        click.echo("Deprecated! Use `serena project index` instead.")
+        click.echo("非推奨！代わりに `serena project index` を使用してください。")
         ProjectCommands._index_project(project, log_level, timeout=timeout)
 
     @staticmethod
@@ -452,7 +452,7 @@ class ProjectCommands(AutoRegisteringGroup):
         lvl = logging.getLevelNamesMapping()[log_level.upper()]
         logging.configure(level=lvl)
         proj = Project.load(os.path.abspath(project))
-        click.echo(f"Indexing symbols in project {project}…")
+        click.echo(f"プロジェクト {project} のシンボルをインデックス化しています…")
         ls = proj.create_language_server(log_level=lvl, ls_timeout=timeout)
         log_file = os.path.join(project, ".serena", "logs", "indexing.txt")
 
@@ -460,74 +460,74 @@ class ProjectCommands(AutoRegisteringGroup):
         files_failed = []
         with ls.start_server():
             files = proj.gather_source_files()
-            for i, f in enumerate(tqdm(files, desc="Indexing")):
+            for i, f in enumerate(tqdm(files, desc="インデックス化")):
                 try:
                     ls.request_document_symbols(f, include_body=False)
                     ls.request_document_symbols(f, include_body=True)
                 except Exception as e:
-                    log.error(f"Failed to index {f}, continuing.")
+                    log.error(f"{f} のインデックス化に失敗しました。続行します。")
                     collected_exceptions.append(e)
                     files_failed.append(f)
                 if (i + 1) % 10 == 0:
                     ls.save_cache()
             ls.save_cache()
-        click.echo(f"Symbols saved to {ls.cache_path}")
+        click.echo(f"シンボルを {ls.cache_path} に保存しました")
         if len(files_failed) > 0:
             os.makedirs(os.path.dirname(log_file), exist_ok=True)
             with open(log_file, "w") as f:
                 for file, exception in zip(files_failed, collected_exceptions, strict=True):
                     f.write(f"{file}\n")
                     f.write(f"{exception}\n")
-            click.echo(f"Failed to index {len(files_failed)} files, see:\n{log_file}")
+            click.echo(f"{len(files_failed)} 個のファイルのインデックス化に失敗しました。詳細は以下を参照してください:\n{log_file}")
 
     @staticmethod
-    @click.command("is_ignored_path", help="Check if a path is ignored by the project configuration.")
+    @click.command("is_ignored_path", help="パスがプロジェクト設定によって無視されるかどうかを確認します。")
     @click.argument("path", type=click.Path(exists=False, file_okay=True, dir_okay=True))
     @click.argument("project", type=click.Path(exists=True, file_okay=False, dir_okay=True), default=os.getcwd())
     def is_ignored_path(path: str, project: str) -> None:
         """
-        Check if a given path is ignored by the project configuration.
+        指定されたパスがプロジェクト設定によって無視されるかどうかを確認します。
 
-        :param path: The path to check.
-        :param project: The path to the project directory, defaults to the current working directory.
+        :param path: 確認するパス。
+        :param project: プロジェクトディレクトリへのパス。デフォルトは現在の作業ディレクトリ。
         """
         proj = Project.load(os.path.abspath(project))
         if os.path.isabs(path):
             path = os.path.relpath(path, start=proj.project_root)
         is_ignored = proj.is_ignored_path(path)
-        click.echo(f"Path '{path}' IS {'ignored' if is_ignored else 'IS NOT ignored'} by the project configuration.")
+        click.echo(f"パス '{path}' はプロジェクト設定によって無視され{'ます' if is_ignored else 'ません'}。")
 
     @staticmethod
-    @click.command("index-file", help="Index a single file by saving its symbols to the LSP cache.")
+    @click.command("index-file", help="シンボルをLSPキャッシュに保存して単一ファイルをインデックス化します。")
     @click.argument("file", type=click.Path(exists=True, file_okay=True, dir_okay=False))
     @click.argument("project", type=click.Path(exists=True, file_okay=False, dir_okay=True), default=os.getcwd())
-    @click.option("--verbose", "-v", is_flag=True, help="Print detailed information about the indexed symbols.")
+    @click.option("--verbose", "-v", is_flag=True, help="インデックス化されたシンボルに関する詳細情報を出力します。")
     def index_file(file: str, project: str, verbose: bool) -> None:
         """
-        Index a single file by saving its symbols to the LSP cache, useful for debugging.
-        :param file: path to the file to index, must be inside the project directory.
-        :param project: path to the project directory, defaults to the current working directory.
-        :param verbose: if set, prints detailed information about the indexed symbols.
+        デバッグに役立つ、シンボルをLSPキャッシュに保存して単一ファイルをインデックス化します。
+        :param file: インデックス化するファイルへのパス。プロジェクトディレクトリ内にある必要があります。
+        :param project: プロジェクトディレクトリへのパス。デフォルトは現在の作業ディレクトリ。
+        :param verbose: 設定されている場合、インデックス化されたシンボルに関する詳細情報を出力します。
         """
         proj = Project.load(os.path.abspath(project))
         if os.path.isabs(file):
             file = os.path.relpath(file, start=proj.project_root)
         if proj.is_ignored_path(file, ignore_non_source_files=True):
-            click.echo(f"'{file}' is ignored or declared as non-code file by the project configuration, won't index.")
+            click.echo(f"'{file}' は無視されるか、プロジェクト設定によって非コードファイルとして宣言されているため、インデックス化しません。")
             exit(1)
         ls = proj.create_language_server()
         with ls.start_server():
             symbols, _ = ls.request_document_symbols(file, include_body=False)
             ls.request_document_symbols(file, include_body=True)
             if verbose:
-                click.echo(f"Symbols in file '{file}':")
+                click.echo(f"ファイル '{file}' のシンボル:")
                 for symbol in symbols:
                     click.echo(f"  - {symbol['name']} at line {symbol['selectionRange']['start']['line']} of kind {symbol['kind']}")
             ls.save_cache()
-            click.echo(f"Successfully indexed file '{file}', {len(symbols)} symbols saved to {ls.cache_path}.")
+            click.echo(f"ファイル '{file}' のインデックス化に成功し、{len(symbols)} 個のシンボルを {ls.cache_path} に保存しました。")
 
     @staticmethod
-    @click.command("health-check", help="Perform a comprehensive health check of the project's tools and language server.")
+    @click.command("health-check", help="プロジェクトのツールと言語サーバーの包括的なヘルスチェックを実行します。")
     @click.argument("project", type=click.Path(exists=True, file_okay=False, dir_okay=True), default=os.getcwd())
     def health_check(project: str) -> None:
         """
@@ -547,17 +547,17 @@ class ProjectCommands(AutoRegisteringGroup):
         log_file = os.path.join(log_dir, f"health_check_{timestamp}.log")
 
         with FileLoggerContext(log_file, append=False, enabled=True):
-            log.info("Starting health check for project: %s", project_path)
+            log.info("プロジェクトのヘルスチェックを開始します: %s", project_path)
 
             try:
-                # Create SerenaAgent with dashboard disabled
-                log.info("Creating SerenaAgent with disabled dashboard...")
+                # ダッシュボードを無効にしてSerenaAgentを作成
+                log.info("ダッシュボードを無効にしてSerenaAgentを作成しています...")
                 config = SerenaConfig(gui_log_window_enabled=False, web_dashboard=False)
                 agent = SerenaAgent(project=project_path, serena_config=config)
-                log.info("SerenaAgent created successfully")
+                log.info("SerenaAgentが正常に作成されました")
 
-                # Find first non-empty file that can be analyzed
-                log.info("Searching for analyzable files...")
+                # 解析可能な最初の空でないファイルを見つける
+                log.info("解析可能なファイルを検索しています...")
                 files = proj.gather_source_files()
                 target_file = None
 
@@ -566,37 +566,37 @@ class ProjectCommands(AutoRegisteringGroup):
                         full_path = os.path.join(project_path, file_path)
                         if os.path.getsize(full_path) > 0:
                             target_file = file_path
-                            log.info("Found analyzable file: %s", target_file)
+                            log.info("解析可能なファイルが見つかりました: %s", target_file)
                             break
                     except (OSError, FileNotFoundError):
                         continue
 
                 if not target_file:
-                    log.error("No analyzable files found in project")
-                    click.echo("❌ Health check failed: No analyzable files found")
-                    click.echo(f"Log saved to: {log_file}")
+                    log.error("プロジェクト内に解析可能なファイルが見つかりません")
+                    click.echo("❌ ヘルスチェックに失敗しました: 解析可能なファイルが見つかりません")
+                    click.echo(f"ログは次の場所に保存されました: {log_file}")
                     return
 
-                # Get tools from agent
+                # エージェントからツールを取得
                 overview_tool = agent.get_tool(GetSymbolsOverviewTool)
                 find_symbol_tool = agent.get_tool(FindSymbolTool)
                 find_refs_tool = agent.get_tool(FindReferencingSymbolsTool)
                 search_pattern_tool = agent.get_tool(SearchForPatternTool)
 
-                # Test 1: Get symbols overview
-                log.info("Testing GetSymbolsOverviewTool on file: %s", target_file)
+                # テスト1：シンボルの概要を取得
+                log.info("ファイルでGetSymbolsOverviewToolをテストしています: %s", target_file)
                 overview_result = agent.execute_task(lambda: overview_tool.apply(target_file))
                 overview_data = json.loads(overview_result)
-                log.info("GetSymbolsOverviewTool returned %d symbols", len(overview_data))
+                log.info("GetSymbolsOverviewToolは %d 個のシンボルを返しました", len(overview_data))
 
                 if not overview_data:
-                    log.error("No symbols found in file %s", target_file)
-                    click.echo("❌ Health check failed: No symbols found in target file")
-                    click.echo(f"Log saved to: {log_file}")
+                    log.error("ファイル %s にシンボルが見つかりません", target_file)
+                    click.echo("❌ ヘルスチェックに失敗しました: ターゲットファイルにシンボルが見つかりません")
+                    click.echo(f"ログは次の場所に保存されました: {log_file}")
                     return
 
-                # Extract suitable symbol (prefer class or function over variables)
-                # LSP symbol kinds: 5=class, 12=function, 6=method, 9=constructor
+                # 適切なシンボルを抽出（変数よりもクラスまたは関数を優先）
+                # LSPシンボルの種類: 5=class, 12=function, 6=method, 9=constructor
                 preferred_kinds = [5, 12, 6, 9]  # class, function, method, constructor
 
                 selected_symbol = None
@@ -605,87 +605,87 @@ class ProjectCommands(AutoRegisteringGroup):
                         selected_symbol = symbol
                         break
 
-                # If no preferred symbol found, use first available
+                # 優先シンボルが見つからない場合は、最初に使用可能なシンボルを使用
                 if not selected_symbol:
                     selected_symbol = overview_data[0]
-                    log.info("No class or function found, using first available symbol")
+                    log.info("クラスまたは関数が見つからなかったため、最初に使用可能なシンボルを使用します")
 
                 symbol_name = selected_symbol.get("name_path", "unknown")
                 symbol_kind = selected_symbol.get("kind", "unknown")
-                log.info("Using symbol for testing: %s (kind: %d)", symbol_name, symbol_kind)
+                log.info("テストに使用するシンボル: %s (種類: %d)", symbol_name, symbol_kind)
 
-                # Test 2: FindSymbolTool
-                log.info("Testing FindSymbolTool for symbol: %s", symbol_name)
+                # テスト2：FindSymbolTool
+                log.info("シンボル %s のFindSymbolToolをテストしています", symbol_name)
                 find_symbol_result = agent.execute_task(
                     lambda: find_symbol_tool.apply(symbol_name, relative_path=target_file, include_body=True)
                 )
                 find_symbol_data = json.loads(find_symbol_result)
-                log.info("FindSymbolTool found %d matches for symbol %s", len(find_symbol_data), symbol_name)
+                log.info("FindSymbolToolはシンボル %s に対して %d 件の一致を見つけました", len(find_symbol_data), symbol_name)
 
-                # Test 3: FindReferencingSymbolsTool
-                log.info("Testing FindReferencingSymbolsTool for symbol: %s", symbol_name)
+                # テスト3：FindReferencingSymbolsTool
+                log.info("シンボル %s のFindReferencingSymbolsToolをテストしています", symbol_name)
                 try:
                     find_refs_result = agent.execute_task(lambda: find_refs_tool.apply(symbol_name, relative_path=target_file))
                     find_refs_data = json.loads(find_refs_result)
-                    log.info("FindReferencingSymbolsTool found %d references for symbol %s", len(find_refs_data), symbol_name)
+                    log.info("FindReferencingSymbolsToolはシンボル %s に対して %d 件の参照を見つけました", len(find_refs_data), symbol_name)
                 except Exception as e:
-                    log.warning("FindReferencingSymbolsTool failed for symbol %s: %s", symbol_name, str(e))
+                    log.warning("シンボル %s のFindReferencingSymbolsToolが失敗しました: %s", symbol_name, str(e))
                     find_refs_data = []
 
-                # Test 4: SearchForPatternTool to verify references
-                log.info("Testing SearchForPatternTool for pattern: %s", symbol_name)
+                # テスト4：参照を検証するためのSearchForPatternTool
+                log.info("パターン %s のSearchForPatternToolをテストしています", symbol_name)
                 try:
                     search_result = agent.execute_task(
                         lambda: search_pattern_tool.apply(substring_pattern=symbol_name, restrict_search_to_code_files=True)
                     )
                     search_data = json.loads(search_result)
                     pattern_matches = sum(len(matches) for matches in search_data.values())
-                    log.info("SearchForPatternTool found %d pattern matches for %s", pattern_matches, symbol_name)
+                    log.info("SearchForPatternToolは %s に対して %d 件のパターン一致を見つけました", pattern_matches, symbol_name)
                 except Exception as e:
-                    log.warning("SearchForPatternTool failed for pattern %s: %s", symbol_name, str(e))
+                    log.warning("パターン %s のSearchForPatternToolが失敗しました: %s", symbol_name, str(e))
                     pattern_matches = 0
 
-                # Verify tools worked as expected
+                # ツールが期待どおりに機能したことを確認
                 tools_working = True
                 if not find_symbol_data:
-                    log.error("FindSymbolTool returned no results")
+                    log.error("FindSymbolToolは結果を返しませんでした")
                     tools_working = False
 
                 if len(find_refs_data) == 0 and pattern_matches == 0:
-                    log.warning("Both FindReferencingSymbolsTool and SearchForPatternTool found no matches - this might indicate an issue")
+                    log.warning("FindReferencingSymbolsToolとSearchForPatternToolの両方が一致を見つけませんでした - 問題を示している可能性があります")
 
-                log.info("Health check completed successfully")
+                log.info("ヘルスチェックが正常に完了しました")
 
                 if tools_working:
-                    click.echo("✅ Health check passed - All tools working correctly")
+                    click.echo("✅ ヘルスチェックに合格しました - すべてのツールが正常に機能しています")
                 else:
-                    click.echo("⚠️  Health check completed with warnings - Check log for details")
+                    click.echo("⚠️  ヘルスチェックは警告付きで完了しました - 詳細はログを確認してください")
 
             except Exception as e:
-                log.exception("Health check failed with exception: %s", str(e))
-                click.echo(f"❌ Health check failed: {e!s}")
+                log.exception("ヘルスチェックが例外で失敗しました: %s", str(e))
+                click.echo(f"❌ ヘルスチェックに失敗しました: {e!s}")
 
             finally:
-                click.echo(f"Log saved to: {log_file}")
+                click.echo(f"ログは次の場所に保存されました: {log_file}")
 
 
 class ToolCommands(AutoRegisteringGroup):
-    """Group for 'tool' subcommands."""
+    """'tool'サブコマンドのグループ。"""
 
     def __init__(self) -> None:
         super().__init__(
             name="tools",
-            help="Commands related to Serena's tools. You can run `serena tools <command> --help` for more info on each command.",
+            help="Serenaのツールに関連するコマンド。各コマンドの詳細については、`serena tools <command> --help`を実行してください。",
         )
 
     @staticmethod
     @click.command(
         "list",
-        help="Prints an overview of the tools that are active by default (not just the active ones for your project). For viewing all tools, pass `--all / -a`",
+        help="デフォルトでアクティブなツール（プロジェクトでアクティブなツールだけでなく）の概要を出力します。すべてのツールを表示するには、`--all / -a`を渡してください。",
     )
     @click.option("--quiet", "-q", is_flag=True)
-    @click.option("--all", "-a", "include_optional", is_flag=True, help="List all tools, including those not enabled by default.")
-    @click.option("--only-optional", is_flag=True, help="List only optional tools (those not enabled by default).")
+    @click.option("--all", "-a", "include_optional", is_flag=True, help="デフォルトで有効になっていないツールを含む、すべてのツールを一覧表示します。")
+    @click.option("--only-optional", is_flag=True, help="オプションのツール（デフォルトで有効になっていないツール）のみを一覧表示します。")
     def list(quiet: bool = False, include_optional: bool = False, only_optional: bool = False) -> None:
         tool_registry = ToolRegistry()
         if quiet:
@@ -703,10 +703,10 @@ class ToolCommands(AutoRegisteringGroup):
     @staticmethod
     @click.command(
         "description",
-        help="Print the description of a tool, optionally with a specific context (the latter may modify the default description).",
+        help="ツールの説明を出力します。オプションで特定のコンテキストを指定できます（後者はデフォルトの説明を変更する場合があります）。",
     )
     @click.argument("tool_name", type=str)
-    @click.option("--context", type=str, default=None, help="Context name or path to context file.")
+    @click.option("--context", type=str, default=None, help="コンテキスト名またはコンテキストファイルへのパス。")
     def description(tool_name: str, context: str | None = None) -> None:
         # Load the context
         serena_context = None
@@ -725,7 +725,7 @@ class ToolCommands(AutoRegisteringGroup):
 
 class PromptCommands(AutoRegisteringGroup):
     def __init__(self) -> None:
-        super().__init__(name="prompts", help="Commands related to Serena's prompts that are outside of contexts and modes.")
+        super().__init__(name="prompts", help="コンテキストとモード外のSerenaのプロンプトに関連するコマンド。")
 
     @staticmethod
     def _get_user_prompt_yaml_path(prompt_yaml_name: str) -> str:
@@ -733,22 +733,22 @@ class PromptCommands(AutoRegisteringGroup):
         return os.path.join(PROMPT_TEMPLATES_DIR_IN_USER_HOME, prompt_yaml_name)
 
     @staticmethod
-    @click.command("list", help="Lists yamls that are used for defining prompts.")
+    @click.command("list", help="プロンプトの定義に使用されるyamlを一覧表示します。")
     def list() -> None:
         serena_prompt_yaml_names = [os.path.basename(f) for f in glob.glob(PROMPT_TEMPLATES_DIR_INTERNAL + "/*.yml")]
         for prompt_yaml_name in serena_prompt_yaml_names:
             user_prompt_yaml_path = PromptCommands._get_user_prompt_yaml_path(prompt_yaml_name)
             if os.path.exists(user_prompt_yaml_path):
-                click.echo(f"{user_prompt_yaml_path} merged with default prompts in {prompt_yaml_name}")
+                click.echo(f"{user_prompt_yaml_path} は {prompt_yaml_name} のデフォルトプロンプトとマージされました")
             else:
                 click.echo(prompt_yaml_name)
 
     @staticmethod
-    @click.command("create-override", help="Create an override of an internal prompts yaml for customizing Serena's prompts")
+    @click.command("create-override", help="Serenaのプロンプトをカスタマイズするために、内部プロンプトyamlのオーバーライドを作成します。")
     @click.argument("prompt_yaml_name")
     def create_override(prompt_yaml_name: str) -> None:
         """
-        :param prompt_yaml_name: The yaml name of the prompt you want to override. Call the `list` command for discovering valid prompt yaml names.
+        :param prompt_yaml_name: オーバーライドしたいプロンプトのyaml名。有効なプロンプトyaml名を見つけるには、`list`コマンドを呼び出してください。
         :return:
         """
         # for convenience, we can pass names without .yml
@@ -756,17 +756,17 @@ class PromptCommands(AutoRegisteringGroup):
             prompt_yaml_name = prompt_yaml_name + ".yml"
         user_prompt_yaml_path = PromptCommands._get_user_prompt_yaml_path(prompt_yaml_name)
         if os.path.exists(user_prompt_yaml_path):
-            raise FileExistsError(f"{user_prompt_yaml_path} already exists.")
+            raise FileExistsError(f"{user_prompt_yaml_path} は既に存在します。")
         serena_prompt_yaml_path = os.path.join(PROMPT_TEMPLATES_DIR_INTERNAL, prompt_yaml_name)
         shutil.copyfile(serena_prompt_yaml_path, user_prompt_yaml_path)
         _open_in_editor(user_prompt_yaml_path)
 
     @staticmethod
-    @click.command("edit-override", help="Edit an existing prompt override file")
+    @click.command("edit-override", help="既存のプロンプトオーバーライドファイルを編集します。")
     @click.argument("prompt_yaml_name")
     def edit_override(prompt_yaml_name: str) -> None:
         """
-        :param prompt_yaml_name: The yaml name of the prompt override to edit.
+        :param prompt_yaml_name: 編集するプロンプトオーバーライドのyaml名。
         :return:
         """
         # for convenience, we can pass names without .yml
@@ -774,12 +774,12 @@ class PromptCommands(AutoRegisteringGroup):
             prompt_yaml_name = prompt_yaml_name + ".yml"
         user_prompt_yaml_path = PromptCommands._get_user_prompt_yaml_path(prompt_yaml_name)
         if not os.path.exists(user_prompt_yaml_path):
-            click.echo(f"Override file '{prompt_yaml_name}' not found. Create it with: prompts create-override {prompt_yaml_name}")
+            click.echo(f"オーバーライドファイル '{prompt_yaml_name}' が見つかりません。'prompts create-override {prompt_yaml_name}' で作成してください。")
             return
         _open_in_editor(user_prompt_yaml_path)
 
     @staticmethod
-    @click.command("list-overrides", help="List existing prompt override files")
+    @click.command("list-overrides", help="既存のプロンプトオーバーライドファイルを一覧表示します。")
     def list_overrides() -> None:
         os.makedirs(PROMPT_TEMPLATES_DIR_IN_USER_HOME, exist_ok=True)
         serena_prompt_yaml_names = [os.path.basename(f) for f in glob.glob(PROMPT_TEMPLATES_DIR_INTERNAL + "/*.yml")]
@@ -789,12 +789,12 @@ class PromptCommands(AutoRegisteringGroup):
                 click.echo(file_path)
 
     @staticmethod
-    @click.command("delete-override", help="Delete a prompt override file")
+    @click.command("delete-override", help="プロンプトオーバーライドファイルを削除します。")
     @click.argument("prompt_yaml_name")
     def delete_override(prompt_yaml_name: str) -> None:
         """
 
-        :param prompt_yaml_name:  The yaml name of the prompt override to delete."
+        :param prompt_yaml_name:  削除するプロンプトオーバーライドのyaml名。
         :return:
         """
         # for convenience, we can pass names without .yml
@@ -802,10 +802,10 @@ class PromptCommands(AutoRegisteringGroup):
             prompt_yaml_name = prompt_yaml_name + ".yml"
         user_prompt_yaml_path = PromptCommands._get_user_prompt_yaml_path(prompt_yaml_name)
         if not os.path.exists(user_prompt_yaml_path):
-            click.echo(f"Override file '{prompt_yaml_name}' not found.")
+            click.echo(f"オーバーライドファイル '{prompt_yaml_name}' が見つかりません。")
             return
         os.remove(user_prompt_yaml_path)
-        click.echo(f"Deleted override file '{prompt_yaml_name}'.")
+        click.echo(f"オーバーライドファイル '{prompt_yaml_name}' を削除しました。")
 
 
 # Expose groups so we can reference them in pyproject.toml

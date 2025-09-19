@@ -1,82 +1,82 @@
-# Docker Setup for Serena (Experimental)
+# SerenaのDockerセットアップ（実験的）
 
-⚠️ **EXPERIMENTAL FEATURE**: The Docker setup for Serena is currently experimental and has several limitations. Please read this entire document before using Docker with Serena.
+⚠️ **実験的機能**: SerenaのDockerセットアップは現在実験的であり、いくつかの制限があります。SerenaでDockerを使用する前に、このドキュメント全体をお読みください。
 
-## Overview
+## 概要
 
-Docker support allows you to run Serena in an isolated container environment, which provides better security isolation for the shell tool and consistent dependencies across different systems.
+Dockerサポートにより、Serenaを隔離されたコンテナ環境で実行できます。これにより、シェルツールのセキュリティ分離が向上し、異なるシステム間で一貫した依存関係が提供されます。
 
-## Benefits
+## 利点
 
-- **Safer shell tool execution**: Commands run in an isolated container environment
-- **Consistent dependencies**: No need to manage language servers and dependencies on your host system
-- **Cross-platform support**: Works consistently across Windows, macOS, and Linux
+- **より安全なシェルツールの実行**: コマンドは隔離されたコンテナ環境で実行されます
+- **一貫した依存関係**: ホストシステムで言語サーバーと依存関係を管理する必要がありません
+- **クロスプラットフォームサポート**: Windows、macOS、Linuxで一貫して動作します
 
-## Important Limitations and Caveats
+## 重要な制限と注意点
 
-### 1. Configuration File Conflicts
+### 1. 設定ファイルの競合
 
-⚠️ **Critical**: Docker uses a separate configuration file (`serena_config.docker.yml`) to avoid path conflicts. When running in Docker:
-- Container paths will be stored in the configuration (e.g., `/workspaces/serena/...`)
-- These paths are incompatible with non-Docker usage
-- After using Docker, you cannot directly switch back to non-Docker usage without manual configuration adjustment
+⚠️ **重要**: Dockerはパスの競合を避けるために、別の設定ファイル（`serena_config.docker.yml`）を使用します。Dockerで実行する場合：
+- コンテナのパスが設定に保存されます（例：`/workspaces/serena/...`）
+- これらのパスは非Dockerでの使用と互換性がありません
+- Dockerを使用した後は、手動で設定を調整しないと、直接非Dockerでの使用に戻すことはできません
 
-### 2. Project Activation Limitations
+### 2. プロジェクトのアクティベーションの制限
 
-- **Only mounted directories work**: Projects must be mounted as volumes to be accessible
-- Projects outside the mounted directories cannot be activated or accessed
-- Default setup only mounts the current directory
+- **マウントされたディレクトリのみ機能します**: プロジェクトにアクセスするには、ボリュームとしてマウントする必要があります
+- マウントされたディレクトリ外のプロジェクトはアクティベートまたはアクセスできません
+- デフォルトのセットアップでは、現在のディレクトリのみがマウントされます
 
-### 3. GUI Window Disabled
+### 3. GUIウィンドウの無効化
 
-- The GUI log window option is automatically disabled in Docker environments
-- Use the web dashboard instead (see below)
+- GUIログウィンドウオプションは、Docker環境では自動的に無効になります
+- 代わりにWebダッシュボードを使用してください（下記参照）
 
-### 4. Dashboard Port Configuration
+### 4. ダッシュボードのポート設定
 
-The web dashboard runs on port 24282 (0x5EDA) by default. You can configure this using environment variables:
+Webダッシュボードは、デフォルトでポート24282（0x5EDA）で実行されます。これは環境変数を使用して設定できます：
 
 ```bash
-# Use default ports
+# デフォルトポートを使用
 docker-compose up serena
 
-# Use custom ports
+# カスタムポートを使用
 SERENA_DASHBOARD_PORT=8080 docker-compose up serena
 ```
 
-⚠️ **Note**: If the local port is occupied, you'll need to specify a different port using the environment variable.
+⚠️ **注意**: ローカルポートが使用中の場合は、環境変数を使用して別のポートを指定する必要があります。
 
-### 5. Line Ending Issues on Windows
+### 5. Windowsでの改行コードの問題
 
-⚠️ **Windows Users**: Be aware of potential line ending inconsistencies:
-- Files edited within the Docker container may use Unix line endings (LF)
-- Your Windows system may expect Windows line endings (CRLF)
-- This can cause issues with version control and text editors
-- Configure your Git settings appropriately: `git config core.autocrlf true`
+⚠️ **Windowsユーザー**: 改行コードの不一致の可能性に注意してください：
+- Dockerコンテナ内で編集されたファイルは、Unixの改行コード（LF）を使用する場合があります
+- Windowsシステムは、Windowsの改行コード（CRLF）を期待する場合があります
+- これは、バージョン管理やテキストエディタで問題を引き起こす可能性があります
+- Gitの設定を適切に行ってください：`git config core.autocrlf true`
 
-## Quick Start
+## クイックスタート
 
-### Using Docker Compose (Recommended)
+### Docker Composeの使用（推奨）
 
-1. **Production mode** (for using Serena as MCP server):
+1. **本番モード**（SerenaをMCPサーバーとして使用する場合）：
    ```bash
    docker-compose up serena
    ```
 
-2. **Development mode** (with source code mounted):
+2. **開発モード**（ソースコードをマウント）：
    ```bash
    docker-compose up serena-dev
    ```
 
-Note: Edit the `compose.yaml` file to customize volume mounts for your projects.
+注意：プロジェクトのボリュームマウントをカスタマイズするには、`compose.yaml`ファイルを編集してください。
 
-### Using Docker directly
+### Dockerを直接使用する
 
 ```bash
-# Build the image
+# イメージをビルド
 docker build -t serena .
 
-# Run with current directory mounted
+# 現在のディレクトリをマウントして実行
 docker run -it --rm \
   -v "$(pwd)":/workspace \
   -p 9121:9121 \
@@ -85,96 +85,96 @@ docker run -it --rm \
   serena
 ```
 
-### Using Docker Compose with Merge Compose files
+### マージComposeファイルでDocker Composeを使用する
 
-To use Docker Compose with merge files, you can create a `compose.override.yml` file to customize the configuration:
+マージファイルでDocker Composeを使用するには、`compose.override.yml`ファイルを作成して設定をカスタマイズできます：
 
 ```yaml
 services:
   serena:
-    # To work with projects, you must mount them as volumes:
+    # プロジェクトで作業するには、ボリュームとしてマウントする必要があります：
     volumes:
       - ./my-project:/workspace/my-project
       - /path/to/another/project:/workspace/another-project
-    # Add the context for the IDE assistant option:
+    # IDEアシスタントオプションのコンテキストを追加します：
     command:
       - "uv run --directory . serena-mcp-server --transport sse --port 9121 --host 0.0.0.0 --context ide-assistant"
 ```
 
-See the [Docker Merge Compose files documentation](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/) for more details on using merge files.
+マージファイルの使用に関する詳細については、[DockerマージComposeファイルのドキュメント](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/)を参照してください。
 
-## Accessing the Dashboard
+## ダッシュボードへのアクセス
 
-Once running, access the web dashboard at:
-- Default: http://localhost:24282/dashboard
-- Custom port: http://localhost:${SERENA_DASHBOARD_PORT}/dashboard
+実行後、Webダッシュボードにアクセスします：
+- デフォルト：http://localhost:24282/dashboard
+- カスタムポート：http://localhost:${SERENA_DASHBOARD_PORT}/dashboard
 
-## Volume Mounting
+## ボリュームマウント
 
-To work with projects, you must mount them as volumes:
+プロジェクトで作業するには、ボリュームとしてマウントする必要があります：
 
 ```yaml
-# In compose.yaml
+# compose.yaml内
 volumes:
   - ./my-project:/workspace/my-project
   - /path/to/another/project:/workspace/another-project
 ```
 
-## Environment Variables
+## 環境変数
 
-- `SERENA_DOCKER=1`: Set automatically to indicate Docker environment
-- `SERENA_PORT`: MCP server port (default: 9121)
-- `SERENA_DASHBOARD_PORT`: Web dashboard port (default: 24282)
-- `INTELEPHENSE_LICENSE_KEY`: License key for Intelephense PHP LSP premium features (optional)
+- `SERENA_DOCKER=1`: Docker環境を示すために自動的に設定されます
+- `SERENA_PORT`: MCPサーバーポート（デフォルト：9121）
+- `SERENA_DASHBOARD_PORT`: Webダッシュボードポート（デフォルト：24282）
+- `INTELEPHENSE_LICENSE_KEY`: Intelephense PHP LSPプレミアム機能のライセンスキー（オプション）
 
-## Troubleshooting
+## トラブルシューティング
 
-### Port Already in Use
+### ポートが既に使用されている
 
-If you see "port already in use" errors:
+「port already in use」エラーが表示された場合：
 ```bash
-# Check what's using the port
+# ポートを使用しているものを確認
 lsof -i :24282  # macOS/Linux
 netstat -ano | findstr :24282  # Windows
 
-# Use a different port
+# 別のポートを使用
 SERENA_DASHBOARD_PORT=8080 docker-compose up serena
 ```
 
-### Configuration Issues
+### 設定の問題
 
-If you need to reset Docker configuration:
+Dockerの設定をリセットする必要がある場合：
 ```bash
-# Remove Docker-specific config
+# Docker固有の設定を削除
 rm serena_config.docker.yml
 
-# Serena will auto-generate a new one on next run
+# Serenaは次回実行時に新しいものを自動生成します
 ```
 
-### Project Access Issues
+### プロジェクトアクセスの問題
 
-Ensure projects are properly mounted:
-- Check volume mounts in `docker-compose.yaml`
-- Use absolute paths for external projects
-- Verify permissions on mounted directories
+プロジェクトが正しくマウントされていることを確認してください：
+- `docker-compose.yaml`のボリュームマウントを確認
+- 外部プロジェクトには絶対パスを使用
+- マウントされたディレクトリの権限を確認
 
-## Migration Path
+## 移行パス
 
-To switch between Docker and non-Docker usage:
+Dockerと非Dockerの使用を切り替えるには：
 
-1. **Docker to Non-Docker**:
-   - Manually edit project paths in `serena_config.yml`
-   - Change container paths to host paths
-   - Or use separate config files for each environment
+1. **Dockerから非Dockerへ**:
+   - `serena_config.yml`のプロジェクトパスを手動で編集
+   - コンテナパスをホストパスに変更
+   - または、環境ごとに別の設定ファイルを使用
 
-2. **Non-Docker to Docker**:
-   - Projects will be re-registered with container paths
-   - Original config remains unchanged
+2. **非DockerからDockerへ**:
+   - プロジェクトはコンテナパスで再登録されます
+   - 元の設定は変更されません
 
-## Future Improvements
+## 今後の改善点
 
-We're working on:
-- Automatic config migration between environments
-- Better project path handling
-- Dynamic port allocation
-- Windows line-ending handling.
+私たちは以下に取り組んでいます：
+- 環境間の自動設定移行
+- より良いプロジェクトパスの処理
+- 動的なポート割り当て
+- Windowsの改行コードの処理

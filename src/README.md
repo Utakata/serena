@@ -1,4 +1,4 @@
-Serena uses (modified) versions of other libraries/packages:
+Serenaは、他のライブラリ/パッケージの（変更された）バージョンを使用しています：
 
- * solidlsp (our fork of [microsoft/multilspy](https://github.com/microsoft/multilspy) for fully synchronous language server communication)
- * [interprompt](https://github.com/oraios/interprompt) (our prompt templating library)
+ * solidlsp（完全に同期的な言語サーバー通信のための[microsoft/multilspy](https://github.com/microsoft/multilspy)の私たちのフォーク）
+ * [interprompt](https://github.com/oraios/interprompt)（私たちのプロンプトテンプレートライブラリ）

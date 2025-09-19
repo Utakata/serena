@@ -34,7 +34,7 @@ class GuiLogViewer:
     def __init__(
         self,
         mode: Literal["dashboard", "error"],
-        title="Log Viewer",
+        title="ログビューア",
         memory_log_handler: MemoryLogHandler | None = None,
         width=800,
         height=600,

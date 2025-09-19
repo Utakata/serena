@@ -1,18 +1,18 @@
-# Custom Agents with Serena
+# Serenaを使ったカスタムエージェント
 
-As a reference implementation, we provide an integration with the [Agno](https://docs.agno.com/introduction/playground) agent framework.
-Agno is a model-agnostic agent framework that allows you to turn Serena into an agent 
-(independent of the MCP technology) with a large number of underlying LLMs. While Agno has recently
-added support for MCP servers out of the box, our Agno integration predates this and is a good illustration of how
-easy it is to integrate Serena into an arbitrary agent framework.
+リファレンス実装として、[Agno](https://docs.agno.com/introduction/playground)エージェントフレームワークとの統合を提供します。
+Agnoはモデルに依存しないエージェントフレームワークで、Serenaを多数の基盤となるLLMを持つエージェント
+（MCPテクノロジーとは無関係）に変えることができます。Agnoは最近、
+MCPサーバーのサポートを標準で追加しましたが、私たちのAgno統合はこれに先立つものであり、
+Serenaを任意のエージェントフレームワークに統合するのがいかに簡単かを示す良い例です。
 
-Here's how it works:
+仕組みは次のとおりです：
 
-1. Download the agent-ui code with npx
+1. npxでagent-uiコードをダウンロードします
    ```shell
    npx create-agent-ui@latest
    ```
-   or, alternatively, clone it manually:
+   または、手動でクローンします：
    ```shell
    git clone https://github.com/agno-agi/agent-ui.git
    cd agent-ui 
@@ -20,48 +20,46 @@ Here's how it works:
    pnpm dev
    ```
 
-2. Install serena with the optional requirements:
+2. オプションの要件とともにserenaをインストールします：
    ```shell
-   # You can also only select agno,google or agno,anthropic instead of all-extras
+   # all-extrasの代わりにagno,googleまたはagno,anthropicのみを選択することもできます
    uv pip install --all-extras -r pyproject.toml -e .
    ```
    
-3. Copy `.env.example` to `.env` and fill in the API keys for the provider(s) you
-   intend to use.
+3. `.env.example`を`.env`にコピーし、使用するプロバイダーのAPIキーを
+   入力します。
 
-4. Start the agno agent app with
+4. agnoエージェントアプリを起動します
    ```shell
    uv run python scripts/agno_agent.py
    ```
-   By default, the script uses Claude as the model, but you can choose any model
-   supported by Agno (which is essentially any existing model).
+   デフォルトでは、スクリプトはClaudeをモデルとして使用しますが、Agnoがサポートする
+   任意のモデルを選択できます（これは基本的に既存のどのモデルでもかまいません）。
 
-5. In a new terminal, start the agno UI with
+5. 新しいターミナルで、agno UIを起動します
    ```shell
    cd agent-ui 
    pnpm dev
    ```
-   Connect the UI to the agent you started above and start chatting. You will have
-   the same tools as in the MCP server version.
+   UIを上記で起動したエージェントに接続し、チャットを開始します。
+   MCPサーバーバージョンと同じツールを使用できます。
 
 
-Here is a short demo of Serena performing a small analysis task with the newest Gemini model:
+これは、最新のGeminiモデルでSerenaが小規模な分析タスクを実行する短いデモです：
 
 https://github.com/user-attachments/assets/ccfcb968-277d-4ca9-af7f-b84578858c62
 
 
-⚠️ IMPORTANT: In contrast to the MCP server approach, tool execution in the Agno UI does
-not ask for the user's permission. The shell tool is particularly critical, as it can perform arbitrary code execution. 
-While we have never encountered any issues with
-this in our testing with Claude, allowing this may not be entirely safe. 
-You may choose to disable certain tools for your setup in your Serena project's
-configuration file (`.yml`).
+⚠️ 重要：MCPサーバーアプローチとは対照的に、Agno UIでのツール実行は
+ユーザーの許可を求めません。シェルツールは任意のコード実行を実行できるため、特に重要です。
+Claudeでのテストではこれに関する問題は一度も発生していませんが、
+これを許可することは完全に安全ではない可能性があります。
+Serenaプロジェクトの設定ファイル（`.yml`）で、セットアップ用に特定のツールを無効にすることを選択できます。
 
 
-## Other Agent Frameworks
+## その他のエージェントフレームワーク
 
-It should be straightforward to incorporate Serena into any
-agent framework (like [pydantic-ai](https://ai.pydantic.dev/), [langgraph](https://langchain-ai.github.io/langgraph/tutorials/introduction/) or others).
-Typically, you need only to write an adapter for Serena's tools to the tool representation in the framework of your choice, 
-as was done by us for Agno with [SerenaAgnoToolkit](/src/serena/agno.py).
-
+Serenaを任意の
+エージェントフレームワーク（[pydantic-ai](https://ai.pydantic.dev/)、[langgraph](https://langchain-ai.github.io/langgraph/tutorials/introduction/)など）に組み込むのは簡単なはずです。
+通常、Agno用に[SerenaAgnoToolkit](/src/serena/agno.py)で行ったように、
+選択したフレームワークのツール表現にSerenaのツール用のアダプターを作成するだけで済みます。

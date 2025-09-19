@@ -6,78 +6,78 @@ from serena.tools import Tool, ToolMarkerDoesNotRequireActiveProject, ToolMarker
 
 class ActivateProjectTool(Tool, ToolMarkerDoesNotRequireActiveProject):
     """
-    Activates a project by name.
+    名前でプロジェクトをアクティブ化します。
     """
 
     def apply(self, project: str) -> str:
         """
-        Activates the project with the given name.
+        指定された名前のプロジェクトをアクティブ化します。
 
-        :param project: the name of a registered project to activate or a path to a project directory
+        :param project: アクティブ化する登録済みプロジェクトの名前、またはプロジェクトディレクトリへのパス
         """
         active_project = self.agent.activate_project_from_path_or_name(project)
         if active_project.is_newly_created:
             result_str = (
-                f"Created and activated a new project with name '{active_project.project_name}' at {active_project.project_root}, language: {active_project.project_config.language.value}. "
-                "You can activate this project later by name.\n"
-                f"The project's Serena configuration is in {active_project.path_to_project_yml()}. In particular, you may want to edit the project name and the initial prompt."
+                f"'{active_project.project_name}' という名前の新しいプロジェクトを {active_project.project_root} に作成してアクティブ化しました。言語: {active_project.project_config.language.value}。"
+                "後で名前でこのプロジェクトをアクティブ化できます。\n"
+                f"プロジェクトのSerena設定は {active_project.path_to_project_yml()} にあります。特に、プロジェクト名と初期プロンプトを編集するとよいでしょう。"
             )
         else:
-            result_str = f"Activated existing project with name '{active_project.project_name}' at {active_project.project_root}, language: {active_project.project_config.language.value}"
+            result_str = f"'{active_project.project_name}' という名前の既存のプロジェクトを {active_project.project_root} でアクティブ化しました。言語: {active_project.project_config.language.value}"
 
         if active_project.project_config.initial_prompt:
-            result_str += f"\nAdditional project information:\n {active_project.project_config.initial_prompt}"
+            result_str += f"\n追加のプロジェクト情報:\n {active_project.project_config.initial_prompt}"
         result_str += (
-            f"\nAvailable memories:\n {json.dumps(list(self.memories_manager.list_memories()))}"
-            + "You should not read these memories directly, but rather use the `read_memory` tool to read them later if needed for the task."
+            f"\n利用可能なメモリ:\n {json.dumps(list(self.memories_manager.list_memories()))}"
+            + "これらのメモリを直接読むのではなく、タスクに必要であれば後で `read_memory` ツールを使って読んでください。"
         )
-        result_str += f"\nAvailable tools:\n {json.dumps(self.agent.get_active_tool_names())}"
+        result_str += f"\n利用可能なツール:\n {json.dumps(self.agent.get_active_tool_names())}"
         return result_str
 
 
 class RemoveProjectTool(Tool, ToolMarkerDoesNotRequireActiveProject, ToolMarkerOptional):
     """
-    Removes a project from the Serena configuration.
+    Serena設定からプロジェクトを削除します。
     """
 
     def apply(self, project_name: str) -> str:
         """
-        Removes a project from the Serena configuration.
+        Serena設定からプロジェクトを削除します。
 
-        :param project_name: Name of the project to remove
+        :param project_name: 削除するプロジェクトの名前
         """
         self.agent.serena_config.remove_project(project_name)
-        return f"Successfully removed project '{project_name}' from configuration."
+        return f"プロジェクト '{project_name}' を設定から正常に削除しました。"
 
 
 class SwitchModesTool(Tool, ToolMarkerOptional):
     """
-    Activates modes by providing a list of their names
+    名前のリストを提供することでモードをアクティブ化します
     """
 
     def apply(self, modes: list[str]) -> str:
         """
-        Activates the desired modes, like ["editing", "interactive"] or ["planning", "one-shot"]
+        ["editing", "interactive"] や ["planning", "one-shot"] のように、目的のモードをアクティブ化します
 
-        :param modes: the names of the modes to activate
+        :param modes: アクティブ化するモードの名前
         """
         mode_instances = [SerenaAgentMode.load(mode) for mode in modes]
         self.agent.set_modes(mode_instances)
 
         # Inform the Agent about the activated modes and the currently active tools
-        result_str = f"Successfully activated modes: {', '.join([mode.name for mode in mode_instances])}" + "\n"
+        result_str = f"モードを正常にアクティブ化しました: {', '.join([mode.name for mode in mode_instances])}" + "\n"
         result_str += "\n".join([mode_instance.prompt for mode_instance in mode_instances]) + "\n"
-        result_str += f"Currently active tools: {', '.join(self.agent.get_active_tool_names())}"
+        result_str += f"現在アクティブなツール: {', '.join(self.agent.get_active_tool_names())}"
         return result_str
 
 
 class GetCurrentConfigTool(Tool, ToolMarkerOptional):
     """
-    Prints the current configuration of the agent, including the active and available projects, tools, contexts, and modes.
+    エージェントの現在の設定（アクティブおよび利用可能なプロジェクト、ツール、コンテキスト、モードを含む）を出力します。
     """
 
     def apply(self) -> str:
         """
-        Print the current configuration of the agent, including the active and available projects, tools, contexts, and modes.
+        エージェントの現在の設定（アクティブおよび利用可能なプロジェクト、ツール、コンテキスト、モードを含む）を出力します。
         """
         return self.agent.get_current_config_overview()

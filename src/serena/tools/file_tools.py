@@ -20,21 +20,20 @@ from serena.util.file_system import scan_directory
 
 class ReadFileTool(Tool):
     """
-    Reads a file within the project directory.
+    プロジェクトディレクトリ内のファイルを読み取ります。
     """
 
     def apply(self, relative_path: str, start_line: int = 0, end_line: int | None = None, max_answer_chars: int = -1) -> str:
         """
-        Reads the given file or a chunk of it. Generally, symbolic operations
-        like find_symbol or find_referencing_symbols should be preferred if you know which symbols you are looking for.
+        指定されたファイルまたはその一部を読み取ります。一般的に、探しているシンボルがわかっている場合は、
+        find_symbolやfind_referencing_symbolsのようなシンボリック操作が推奨されます。
 
-        :param relative_path: the relative path to the file to read
-        :param start_line: the 0-based index of the first line to be retrieved.
-        :param end_line: the 0-based index of the last line to be retrieved (inclusive). If None, read until the end of the file.
-        :param max_answer_chars: if the file (chunk) is longer than this number of characters,
-            no content will be returned. Don't adjust unless there is really no other way to get the content
-            required for the task.
-        :return: the full text of the file at the given relative path
+        :param relative_path: 読み取るファイルの相対パス
+        :param start_line: 取得する最初の行の0ベースのインデックス。
+        :param end_line: 取得する最後の行の0ベースのインデックス（両端を含む）。Noneの場合、ファイルの最後まで読み取ります。
+        :param max_answer_chars: ファイル（チャンク）がこの文字数より長い場合、
+            内容は返されません。タスクに必要なコンテンツを取得する他の方法が本当にない限り、調整しないでください。
+        :return: 指定された相対パスにあるファイルの全文
         """
         self.project.validate_relative_path(relative_path)
 
@@ -52,16 +51,16 @@ class ReadFileTool(Tool):
 
 class CreateTextFileTool(Tool, ToolMarkerCanEdit):
     """
-    Creates/overwrites a file in the project directory.
+    プロジェクトディレクトリにファイルを作成/上書きします。
     """
 
     def apply(self, relative_path: str, content: str) -> str:
         """
-        Write a new file or overwrite an existing file.
+        新しいファイルを書き込むか、既存のファイルを上書きします。
 
-        :param relative_path: the relative path to the file to create
-        :param content: the (utf-8-encoded) content to write to the file
-        :return: a message indicating success or failure
+        :param relative_path: 作成するファイルの相対パス
+        :param content: ファイルに書き込む（utf-8エンコードされた）コンテンツ
+        :return: 成功または失敗を示すメッセージ
         """
         project_root = self.get_project_root()
         abs_path = (Path(project_root) / relative_path).resolve()
@@ -72,38 +71,38 @@ class CreateTextFileTool(Tool, ToolMarkerCanEdit):
         else:
             assert abs_path.is_relative_to(
                 self.get_project_root()
-            ), f"Cannot create file outside of the project directory, got {relative_path=}"
+            ), f"プロジェクトディレクトリ外にファイルを作成できません。取得したパス: {relative_path=}"
 
         abs_path.parent.mkdir(parents=True, exist_ok=True)
         abs_path.write_text(content, encoding="utf-8")
-        answer = f"File created: {relative_path}."
+        answer = f"ファイルが作成されました: {relative_path}。"
         if will_overwrite_existing:
-            answer += " Overwrote existing file."
+            answer += " 既存のファイルを上書きしました。"
         return json.dumps(answer)
 
 
 class ListDirTool(Tool):
     """
-    Lists files and directories in the given directory (optionally with recursion).
+    指定されたディレクトリ内のファイルとディレクトリを（オプションで再帰的に）一覧表示します。
     """
 
     def apply(self, relative_path: str, recursive: bool, max_answer_chars: int = -1) -> str:
         """
-        Lists all non-gitignored files and directories in the given directory (optionally with recursion).
+        指定されたディレクトリ内の、gitで無視されていないすべてのファイルとディレクトリを（オプションで再帰的に）一覧表示します。
 
-        :param relative_path: the relative path to the directory to list; pass "." to scan the project root
-        :param recursive: whether to scan subdirectories recursively
-        :param max_answer_chars: if the output is longer than this number of characters,
-            no content will be returned. -1 means the default value from the config will be used.
-            Don't adjust unless there is really no other way to get the content required for the task.
-        :return: a JSON object with the names of directories and files within the given directory
+        :param relative_path: 一覧表示するディレクトリの相対パス。プロジェクトルートをスキャンするには "." を渡します。
+        :param recursive: サブディレクトリを再帰的にスキャンするかどうか
+        :param max_answer_chars: 出力がこの文字数より長い場合、
+            内容は返されません。-1は設定のデフォルト値が使用されることを意味します。
+            タスクに必要なコンテンツを取得する他の方法が本当にない限り、調整しないでください。
+        :return: 指定されたディレクトリ内のディレクトリとファイルの名前を持つJSONオブジェクト
         """
         # Check if the directory exists before validation
         if not self.project.relative_path_exists(relative_path):
             error_info = {
-                "error": f"Directory not found: {relative_path}",
+                "error": f"ディレクトリが見つかりません: {relative_path}",
                 "project_root": self.get_project_root(),
-                "hint": "Check if the path is correct relative to the project root",
+                "hint": "パスがプロジェクトルートからの相対パスとして正しいか確認してください",
             }
             return json.dumps(error_info)
 
@@ -123,16 +122,16 @@ class ListDirTool(Tool):
 
 class FindFileTool(Tool):
     """
-    Finds files in the given relative paths
+    指定された相対パスでファイルを検索します
     """
 
     def apply(self, file_mask: str, relative_path: str) -> str:
         """
-        Finds non-gitignored files matching the given file mask within the given relative path
+        指定された相対パス内で、指定されたファイルマスクに一致するgitで無視されていないファイルを検索します
 
-        :param file_mask: the filename or file mask (using the wildcards * or ?) to search for
-        :param relative_path: the relative path to the directory to search in; pass "." to scan the project root
-        :return: a JSON object with the list of matching files
+        :param file_mask: 検索するファイル名またはファイルマスク（ワイルドカード * または ? を使用）
+        :param relative_path: 検索するディレクトリの相対パス。プロジェクトルートをスキャンするには "." を渡します
+        :return: 一致するファイルのリストを持つJSONオブジェクト
         """
         self.project.validate_relative_path(relative_path)
 
@@ -159,7 +158,7 @@ class FindFileTool(Tool):
 
 class ReplaceRegexTool(Tool, ToolMarkerCanEdit):
     """
-    Replaces content in a file by using regular expressions.
+    正規表現を使用してファイル内のコンテンツを置換します。
     """
 
     def apply(
@@ -170,37 +169,36 @@ class ReplaceRegexTool(Tool, ToolMarkerCanEdit):
         allow_multiple_occurrences: bool = False,
     ) -> str:
         r"""
-        Replaces one or more occurrences of the given regular expression.
-        This is the preferred way to replace content in a file whenever the symbol-level
-        tools are not appropriate.
-        Even large sections of code can be replaced by providing a concise regular expression of
-        the form "beginning.*?end-of-text-to-be-replaced".
-        Always try to use wildcards to avoid specifying the exact content of the code to be replaced,
-        especially if it spans several lines.
+        指定された正規表現の1つ以上の出現箇所を置換します。
+        これは、シンボルレベルのツールが適切でない場合にファイル内のコンテンツを置換するための推奨される方法です。
+        "置換するテキストの開始.*?終了" の形式の簡潔な正規表現を提供することで、
+        コードの大きなセクションでも置換できます。
+        特に複数行にまたがる場合は、置換するコードの正確な内容を指定するのを避けるために、
+        常にワイルドカードを使用するようにしてください。
 
-        IMPORTANT: REMEMBER TO USE WILDCARDS WHEN APPROPRIATE! I WILL BE VERY UNHAPPY IF YOU WRITE LONG REGEXES WITHOUT USING WILDCARDS INSTEAD!
+        重要：適切な場合はワイルドカードを使用することを忘れないでください！代わりにワイルドカードを使用せずに長い正規表現を書くと、私は非常に不満になります！
 
-        :param relative_path: the relative path to the file
-        :param regex: a Python-style regular expression, matches of which will be replaced.
-            Dot matches all characters, multi-line matching is enabled.
-        :param repl: the string to replace the matched content with, which may contain
-            backreferences like \1, \2, etc.
-            Make sure to escape special characters appropriately, e.g., use `\\n` for a literal `\n`.
-        :param allow_multiple_occurrences: if True, the regex may match multiple occurrences in the file
-            and all of them will be replaced.
-            If this is set to False and the regex matches multiple occurrences, an error will be returned
-            (and you may retry with a revised, more specific regex).
+        :param relative_path: ファイルへの相対パス
+        :param regex: 置換されるPython形式の正規表現。
+            ドットはすべての文字に一致し、複数行のマッチングが有効です。
+        :param repl: 一致したコンテンツを置換する文字列。
+            \1、\2などの後方参照を含む場合があります。
+            特殊文字を適切にエスケープしてください（例：リテラルの `\n` には `\\n` を使用）。
+        :param allow_multiple_occurrences: Trueの場合、正規表現はファイル内で複数回一致する可能性があり、
+            そのすべてが置換されます。
+            Falseに設定されていて正規表現が複数回一致する場合、エラーが返されます
+            （そして、修正された、より具体的な正規表現で再試行できます）。
         """
         self.project.validate_relative_path(relative_path)
         with EditedFileContext(relative_path, self.agent) as context:
             original_content = context.get_original_content()
             updated_content, n = re.subn(regex, repl, original_content, flags=re.DOTALL | re.MULTILINE)
             if n == 0:
-                return f"Error: No matches found for regex '{regex}' in file '{relative_path}'."
+                return f"エラー: 正規表現 '{regex}' に一致するものがファイル '{relative_path}' に見つかりませんでした。"
             if not allow_multiple_occurrences and n > 1:
                 return (
-                    f"Error: Regex '{regex}' matches {n} occurrences in file '{relative_path}'. "
-                    "Please revise the regex to be more specific or enable allow_multiple_occurrences if this is expected."
+                    f"エラー: 正規表現 '{regex}' はファイル '{relative_path}' で {n} 回一致しました。"
+                    "これが予想される場合は、正規表現をより具体的に修正するか、allow_multiple_occurrencesを有効にしてください。"
                 )
             context.set_updated_content(updated_content)
         return SUCCESS_RESULT
@@ -208,7 +206,7 @@ class ReplaceRegexTool(Tool, ToolMarkerCanEdit):
 
 class DeleteLinesTool(Tool, ToolMarkerCanEdit, ToolMarkerOptional):
     """
-    Deletes a range of lines within a file.
+    ファイル内の行の範囲を削除します。
     """
 
     def apply(
@@ -218,17 +216,16 @@ class DeleteLinesTool(Tool, ToolMarkerCanEdit, ToolMarkerOptional):
         end_line: int,
     ) -> str:
         """
-        Deletes the given lines in the file.
-        Requires that the same range of lines was previously read using the `read_file` tool to verify correctness
-        of the operation.
+        ファイル内の指定された行を削除します。
+        操作の正しさを検証するために、`read_file`ツールを使用して同じ行範囲が以前に読み取られている必要があります。
 
-        :param relative_path: the relative path to the file
-        :param start_line: the 0-based index of the first line to be deleted
-        :param end_line: the 0-based index of the last line to be deleted
+        :param relative_path: ファイルへの相対パス
+        :param start_line: 削除する最初の行の0ベースのインデックス
+        :param end_line: 削除する最後の行の0ベースのインデックス
         """
         if not self.lines_read.were_lines_read(relative_path, (start_line, end_line)):
             read_lines_tool = self.agent.get_tool(ReadFileTool)
-            return f"Error: Must call `{read_lines_tool.get_name_from_cls()}` first to read exactly the affected lines."
+            return f"エラー: 最初に `{read_lines_tool.get_name_from_cls()}` を呼び出して、影響を受ける行を正確に読み取る必要があります。"
         code_editor = self.create_code_editor()
         code_editor.delete_lines(relative_path, start_line, end_line)
         return SUCCESS_RESULT
@@ -236,7 +233,7 @@ class DeleteLinesTool(Tool, ToolMarkerCanEdit, ToolMarkerOptional):
 
 class ReplaceLinesTool(Tool, ToolMarkerCanEdit, ToolMarkerOptional):
     """
-    Replaces a range of lines within a file with new content.
+    ファイル内の行の範囲を新しいコンテンツに置き換えます。
     """
 
     def apply(
@@ -247,14 +244,13 @@ class ReplaceLinesTool(Tool, ToolMarkerCanEdit, ToolMarkerOptional):
         content: str,
     ) -> str:
         """
-        Replaces the given range of lines in the given file.
-        Requires that the same range of lines was previously read using the `read_file` tool to verify correctness
-        of the operation.
+        指定されたファイル内の指定された行範囲を置き換えます。
+        操作の正しさを検証するために、`read_file`ツールを使用して同じ行範囲が以前に読み取られている必要があります。
 
-        :param relative_path: the relative path to the file
-        :param start_line: the 0-based index of the first line to be deleted
-        :param end_line: the 0-based index of the last line to be deleted
-        :param content: the content to insert
+        :param relative_path: ファイルへの相対パス
+        :param start_line: 削除する最初の行の0ベースのインデックス
+        :param end_line: 削除する最後の行の0ベースのインデックス
+        :param content: 挿入するコンテンツ
         """
         if not content.endswith("\n"):
             content += "\n"
@@ -267,7 +263,7 @@ class ReplaceLinesTool(Tool, ToolMarkerCanEdit, ToolMarkerOptional):
 
 class InsertAtLineTool(Tool, ToolMarkerCanEdit, ToolMarkerOptional):
     """
-    Inserts content at a given line in a file.
+    ファイル内の指定された行にコンテンツを挿入します。
     """
 
     def apply(
@@ -277,14 +273,13 @@ class InsertAtLineTool(Tool, ToolMarkerCanEdit, ToolMarkerOptional):
         content: str,
     ) -> str:
         """
-        Inserts the given content at the given line in the file, pushing existing content of the line down.
-        In general, symbolic insert operations like insert_after_symbol or insert_before_symbol should be preferred if you know which
-        symbol you are looking for.
-        However, this can also be useful for small targeted edits of the body of a longer symbol (without replacing the entire body).
+        指定された行に指定されたコンテンツを挿入し、その行の既存のコンテンツを下に移動します。
+        一般的に、探しているシンボルがわかっている場合は、insert_after_symbolやinsert_before_symbolのようなシンボリック挿入操作が推奨されます。
+        ただし、これは長いシンボルの本体の小さなターゲット編集（本体全体を置き換えることなく）にも役立ちます。
 
-        :param relative_path: the relative path to the file
-        :param line: the 0-based index of the line to insert content at
-        :param content: the content to be inserted
+        :param relative_path: ファイルへの相対パス
+        :param line: コンテンツを挿入する行の0ベースのインデックス
+        :param content: 挿入するコンテンツ
         """
         if not content.endswith("\n"):
             content += "\n"
@@ -295,7 +290,7 @@ class InsertAtLineTool(Tool, ToolMarkerCanEdit, ToolMarkerOptional):
 
 class SearchForPatternTool(Tool):
     """
-    Performs a search for a pattern in the project.
+    プロジェクト内でパターンを検索します。
     """
 
     def apply(
@@ -310,60 +305,59 @@ class SearchForPatternTool(Tool):
         max_answer_chars: int = -1,
     ) -> str:
         """
-        Offers a flexible search for arbitrary patterns in the codebase, including the
-        possibility to search in non-code files.
-        Generally, symbolic operations like find_symbol or find_referencing_symbols
-        should be preferred if you know which symbols you are looking for.
+        コードベース内の任意のパターンの柔軟な検索を提供します。
+        非コードファイル内を検索する可能性も含みます。
+        一般的に、探しているシンボルがわかっている場合は、find_symbolやfind_referencing_symbolsのような
+        シンボリック操作が推奨されます。
 
-        Pattern Matching Logic:
-            For each match, the returned result will contain the full lines where the
-            substring pattern is found, as well as optionally some lines before and after it. The pattern will be compiled with
-            DOTALL, meaning that the dot will match all characters including newlines.
-            This also means that it never makes sense to have .* at the beginning or end of the pattern,
-            but it may make sense to have it in the middle for complex patterns.
-            If a pattern matches multiple lines, all those lines will be part of the match.
-            Be careful to not use greedy quantifiers unnecessarily, it is usually better to use non-greedy quantifiers like .*? to avoid
-            matching too much content.
+        パターンマッチングロジック:
+            一致ごとに、返される結果には、部分文字列パターンが見つかった完全な行と、
+            オプションでその前後のいくつかの行が含まれます。パターンはDOTALLでコンパイルされます。
+            つまり、ドットは改行を含むすべての文字に一致します。
+            これは、パターンの最初や最後に.*を置く意味がないことも意味しますが、
+            複雑なパターンの途中に置く意味はあるかもしれません。
+            パターンが複数行に一致する場合、それらのすべての行が一致の一部となります。
+            貪欲な量指定子を不必要に使用しないように注意してください。通常は、.*?のような非貪欲な量指定子を使用して、
+            一致するコンテンツが多すぎないようにする方が良いです。
 
-        File Selection Logic:
-            The files in which the search is performed can be restricted very flexibly.
-            Using `restrict_search_to_code_files` is useful if you are only interested in code symbols (i.e., those
-            symbols that can be manipulated with symbolic tools like find_symbol).
-            You can also restrict the search to a specific file or directory,
-            and provide glob patterns to include or exclude certain files on top of that.
-            The globs are matched against relative file paths from the project root (not to the `relative_path` parameter that
-            is used to further restrict the search).
-            Smartly combining the various restrictions allows you to perform very targeted searches.
+        ファイル選択ロジック:
+            検索が実行されるファイルは、非常に柔軟に制限できます。
+            `restrict_search_to_code_files`の使用は、コードシンボル（つまり、find_symbolのような
+            シンボリックツールで操作できるシンボル）にのみ関心がある場合に便利です。
+            また、検索を特定のファイルまたはディレクトリに制限したり、
+            その上で特定のファイルを含めたり除外したりするためのglobパターンを提供することもできます。
+            globは、プロジェクトルートからの相対ファイルパス（検索をさらに制限するために使用される
+            `relative_path`パラメータではない）に対して照合されます。
+            さまざまな制限を賢く組み合わせることで、非常に的を絞った検索を実行できます。
 
 
-        :param substring_pattern: Regular expression for a substring pattern to search for
-        :param context_lines_before: Number of lines of context to include before each match
-        :param context_lines_after: Number of lines of context to include after each match
-        :param paths_include_glob: optional glob pattern specifying files to include in the search.
-            Matches against relative file paths from the project root (e.g., "*.py", "src/**/*.ts").
-            Only matches files, not directories. If left empty, all non-ignored files will be included.
-        :param paths_exclude_glob: optional glob pattern specifying files to exclude from the search.
-            Matches against relative file paths from the project root (e.g., "*test*", "**/*_generated.py").
-            Takes precedence over paths_include_glob. Only matches files, not directories. If left empty, no files are excluded.
-        :param relative_path: only subpaths of this path (relative to the repo root) will be analyzed. If a path to a single
-            file is passed, only that will be searched. The path must exist, otherwise a `FileNotFoundError` is raised.
-        :param max_answer_chars: if the output is longer than this number of characters,
-            no content will be returned.
-            -1 means the default value from the config will be used.
-            Don't adjust unless there is really no other way to get the content
-            required for the task. Instead, if the output is too long, you should
-            make a stricter query.
-        :param restrict_search_to_code_files: whether to restrict the search to only those files where
-            analyzed code symbols can be found. Otherwise, will search all non-ignored files.
-            Set this to True if your search is only meant to discover code that can be manipulated with symbolic tools.
-            For example, for finding classes or methods from a name pattern.
-            Setting to False is a better choice if you also want to search in non-code files, like in html or yaml files,
-            which is why it is the default.
-        :return: A mapping of file paths to lists of matched consecutive lines.
+        :param substring_pattern: 検索する部分文字列パターンの正規表現
+        :param context_lines_before: 各一致の前に含めるコンテキスト行の数
+        :param context_lines_after: 各一致の後に含めるコンテキスト行の数
+        :param paths_include_glob: 検索に含めるファイルを指定するオプションのglobパターン。
+            プロジェクトルートからの相対ファイルパスに一致します（例: "*.py"、"src/**/*.ts"）。
+            ディレクトリではなくファイルにのみ一致します。空のままにすると、無視されていないすべてのファイルが含まれます。
+        :param paths_exclude_glob: 検索から除外するファイルを指定するオプションのglobパターン。
+            プロジェクトルートからの相対ファイルパスに一致します（例: "*test*"、"**/*_generated.py"）。
+            paths_include_globよりも優先されます。ディレクトリではなくファイルにのみ一致します。空のままにすると、ファイルは除外されません。
+        :param relative_path: このパス（リポジトリルートからの相対パス）のサブパスのみが分析されます。単一の
+            ファイルへのパスが渡された場合、そのファイルのみが検索されます。パスは存在する必要があります。存在しない場合は`FileNotFoundError`が発生します。
+        :param max_answer_chars: 出力がこの文字数より長い場合、
+            内容は返されません。
+            -1は設定のデフォルト値が使用されることを意味します。
+            タスクに必要なコンテンツを取得する他の方法が本当にない限り、調整しないでください。
+            代わりに出力が長すぎる場合は、より厳しいクエリを作成する必要があります。
+        :param restrict_search_to_code_files: 検索を、
+            分析されたコードシンボルが見つかるファイルのみに制限するかどうか。それ以外の場合は、無視されていないすべてのファイルを検索します。
+            検索がシンボリックツールで操作できるコードを発見することのみを目的としている場合は、これをTrueに設定します。
+            たとえば、名前パターンからクラスまたはメソッドを見つける場合などです。
+            htmlやyamlファイルなどの非コードファイルも検索したい場合は、Falseに設定する方が良い選択です。
+            そのため、これがデフォルトです。
+        :return: ファイルパスと一致した連続する行のリストのマッピング。
         """
         abs_path = os.path.join(self.get_project_root(), relative_path)
         if not os.path.exists(abs_path):
-            raise FileNotFoundError(f"Relative path {relative_path} does not exist.")
+            raise FileNotFoundError(f"相対パス {relative_path} は存在しません。")
 
         if restrict_search_to_code_files:
             matches = self.project.search_source_files_for_pattern(

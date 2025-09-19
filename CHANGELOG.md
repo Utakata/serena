@@ -1,201 +1,199 @@
-# latest
-Status of the `main` branch. Changes prior to the next official version change will appear here.
+# 最新版
+`main`ブランチの状態です。次の公式バージョン変更前の変更はここに表示されます。
 
-* Language support:
-  * **Add support for AL (Application Language)** for Microsoft Dynamics 365 Business Central development. Requires VS Code AL extension (ms-dynamics-smb.al).
-  * **Add support for R** via the R languageserver package with LSP integration, performance optimizations, and fallback symbol extraction
-  * **Add support for Zig** via ZLS (cross-file references may not fully work on Windows)
-  * **Add support for Lua** via lua-language-server
-  * **Add support for Nix** requires nixd installation (Windows not supported)
-  * **Dart now officially supported**: Dart was always working, but now tests were added, and it is promoted to "officially supported"
-  * **Rust now uses already installed rustup**: The rust-analyzer is no longer bundled with Serena. Instead, it uses the rust-analyzer from your Rust toolchain managed by rustup. This ensures compatibility with your Rust version and eliminates outdated bundled binaries.
-  * **Kotlin now officially supported**: We now use the official Kotlin LS, tests run through and performance is good, even though the LS is in an early development stage. 
-  * **Add support for Erlang** experimental, may hang or be slow, uses the recently archived [erlang_ls](https://github.com/erlang-ls/erlang_ls)
-  * **Ruby dual language server support**: Added ruby-lsp as the modern primary Ruby language server. Solargraph remains available as an experimental legacy option. ruby-lsp supports both .rb and .erb files, while Solargraph supports .rb files only.
+* 言語サポート:
+  * Microsoft Dynamics 365 Business Central開発用の**AL（Application Language）のサポートを追加**。VS Code AL拡張機能（ms-dynamics-smb.al）が必要です。
+  * LSP統合、パフォーマンス最適化、フォールバックシンボル抽出を備えたR languageserverパッケージを介した**Rのサポートを追加**
+  * ZLSを介した**Zigのサポートを追加**（クロスファイルの参照はWindowsでは完全には機能しない場合があります）
+  * lua-language-serverを介した**Luaのサポートを追加**
+  * **Nixのサポートを追加**にはnixdのインストールが必要です（Windowsはサポートされていません）
+  * **Dartが公式にサポートされました**：Dartは常に機能していましたが、今回テストが追加され、「公式にサポートされている」に昇格しました
+  * **Rustはインストール済みのrustupを使用するようになりました**：rust-analyzerはSerenaにバンドルされなくなりました。代わりに、rustupによって管理されているRustツールチェーンのrust-analyzerを使用します。これにより、Rustのバージョンとの互換性が確保され、古いバンドルバイナリが不要になります。
+  * **Kotlinが公式にサポートされました**：公式のKotlin LSを使用するようになり、LSは初期開発段階ですが、テストは正常に実行され、パフォーマンスも良好です。
+  * 最近アーカイブされた[erlang_ls](https://github.com/erlang-ls/erlang_ls)を使用した**Erlangのサポートを追加**（実験的、ハングまたは遅くなる可能性あり）
+  * **Rubyのデュアル言語サーバーサポート**：最新の主要なRuby言語サーバーとしてruby-lspを追加しました。Solargraphは実験的なレガシーオプションとして引き続き利用可能です。ruby-lspは.rbファイルと.erbファイルの両方をサポートしますが、Solargraphは.rbファイルのみをサポートします。
 
-* Client support:
-  * New mode `oaicompat-agent` and extensions in the openai tool compatibility, **permitting Serena to work with llama.cpp**
+* クライアントサポート:
+  * 新しいモード`oaicompat-agent`とopenaiツール互換性の拡張により、**Serenaがllama.cppで動作するようになりました**
 
-* General:
-  * Various fixes related to indexing, special paths and determation of ignored paths
-  * Decreased `TOOL_DEFAULT_MAX_ANSWER_LENGTH` to be in accordance with (below) typical max-tokens configurations
+* 全般:
+  * インデックス作成、特殊パス、無視パスの決定に関連するさまざまな修正
+  * 一般的なmax-tokens設定に（以下に）合わせるために`TOOL_DEFAULT_MAX_ANSWER_LENGTH`を減少させました
 
 # 0.1.4
 
-## Summary
+## 概要
 
-This likely is the last release before the stable version 1.0.0 which will come together with the jetbrains IDE extension.
-We release it for users who install Serena from a tag, since the last tag cannot be installed due to a breaking change in the mcp dependency (see #381).
+これは、JetBrains IDE拡張機能とともに提供される安定版1.0.0の前の最後のリリースになる可能性があります。
+mcp依存関係の破壊的変更により最後のタグがインストールできないため（#381参照）、タグからSerenaをインストールするユーザー向けにリリースします。
 
-Since the last release, several new languages were supported, and the Serena CLI and configurability were significantly extended.
-We thank all external contributors who made a lot of the improvements possible!
+前回のリリース以降、いくつかの新しい言語がサポートされ、Serena CLIと設定可能性が大幅に拡張されました。
+多くの改善を可能にしてくれたすべての外部貢献者に感謝します！
 
-* General:
-  * **Initial instructions no longer need to be loaded by the user**
-  * Significantly extended CLI
-  * Removed `replace_regex` tool from `ide-assistant` and `codex` contexts.
-    The current string replacement tool in Claude Code seems to be sufficiently efficient and is better
-    integrated with the IDE. Users who want to enable `replace_regex` can do so by customizing the context.
+* 全般:
+  * **ユーザーが初期指示をロードする必要がなくなりました**
+  * CLIを大幅に拡張
+  * `ide-assistant`および`codex`コンテキストから`replace_regex`ツールを削除しました。
+    Claude Codeの現在の文字列置換ツールは十分に効率的であり、IDEとの統合も優れています。
+    `replace_regex`を有効にしたいユーザーは、コンテキストをカスタマイズすることで有効にできます。
 
-* Configuration:
-  * Simplify customization of modes and contexts, including CLI support.
-  * Possibility to customize the system prompt and outputs of simple tools, including CLI support.
-  * Possibility to override tool descriptions through the context YAML.
-  * Prompt templates are now automatically adapted to the enabled tools.
-  * Several tools are now excluded by default, need to be included explicitly.
-  * New context for ChatGPT
+* 設定:
+  * CLIサポートを含む、モードとコンテキストのカスタマイズを簡素化。
+  * CLIサポートを含む、システムプロンプトと単純なツールの出力をカスタマイズする可能性。
+  * コンテキストYAMLを介してツール記述を上書きする可能性。
+  * プロンプトテンプレートが有効なツールに自動的に適応するようになりました。
+  * いくつかのツールはデフォルトで除外されるようになり、明示的に含める必要があります。
+  * ChatGPT用の新しいコンテキスト
 
-* Language servers:
-  * Reliably detect language server termination and propagate the respective error all the way
-    back to the tool application, where an unexpected termination is handled by restarting the language server
-    and subsequently retrying the tool application.
-  * **Add support for Swift**
-  * **Add support for Bash**
-  * Enhance Solargraph (Ruby) integration
-    * Automatic Rails project detection via config/application.rb, Rakefile, and Gemfile analysis
-    * Ruby/Rails-specific exclude patterns for improved indexing performance (vendor/, .bundle/, tmp/, log/, coverage/)
-    * Enhanced error handling with detailed diagnostics and Ruby manager-specific installation instructions (rbenv, RVM, asdf)
-    * Improved LSP capability negotiation and analysis completion detection
-    * Better Bundler and Solargraph installation error messages with clear resolution steps
+* 言語サーバー:
+  * 言語サーバーの終了を確実に検出し、それぞれのエラーをツールアプリケーションまで伝播させます。
+    ツールアプリケーションでは、予期しない終了は言語サーバーを再起動し、
+    その後ツールアプリケーションを再試行することで処理されます。
+  * **Swiftのサポートを追加**
+  * **Bashのサポートを追加**
+  * Solargraph（Ruby）統合の強化
+    * config/application.rb、Rakefile、Gemfile分析による自動Railsプロジェクト検出
+    * インデックス作成パフォーマンスを向上させるためのRuby/Rails固有の除外パターン（vendor/、.bundle/、tmp/、log/、coverage/）
+    * 詳細な診断とRubyマネージャー固有のインストール手順（rbenv、RVM、asdf）によるエラー処理の強化
+    * LSP機能ネゴシエーションと分析完了検出の改善
+    * 明確な解決手順を備えたBundlerおよびSolargraphのインストールエラーメッセージの改善
 
-Fixes:
-* Ignore `.git` in check for ignored paths and improve performance of `find_all_non_ignored_files`
-* Fix language server startup issues on Windows when using Claude Code (which was due to
-  default shell reconfiguration imposed by Claude Code)
-* Additional wait for initialization in C# language server before requesting references, allowing cross-file references to be found.
+修正:
+* 無視パスのチェックで`.git`を無視し、`find_all_non_ignored_files`のパフォーマンスを向上
+* Claude Code使用時のWindowsでの言語サーバー起動の問題を修正（Claude Codeによる
+  デフォルトのシェル再設定が原因）
+* C#言語サーバーで参照を要求する前に初期化を待機する時間を追加し、クロスファイルの参照が見つかるようにしました。
 
 # 0.1.3
 
-## Summary
+## 概要
 
-This is the first release of Serena to pypi. Since the last release, we have greatly improved 
-stability and performance, as well as extended functionality, improved editing tools and included support for several new languages. 
+これはSerenaのpypiへの最初のリリースです。前回のリリース以降、安定性とパフォーマンスを大幅に改善し、
+機能を拡張し、編集ツールを改善し、いくつかの新しい言語のサポートを含めました。
 
-* **Reduce the use of asyncio to a minimum**, improving stability and reducing the need for workarounds
-   * Switch to newly developed fully synchronous LSP library `solidlsp` (derived from `multilspy`),
-     removing our fork of `multilspy` (src/multilspy)
-   * Switch from fastapi (which uses asyncio) to Flask in the Serena dashboard
-   * The MCP server is the only asyncio-based component now, which resolves cross-component loop contamination,
-     such that process isolation is no longer required.
-     Neither are non-graceful shutdowns on Windows.
-* **Improved editing tools**: The editing logic was simplified and improved, making it more robust.
-   * The "minimal indentation" logic was removed, because LLMs did not understand it.
-   * The logic for the insertion of empty lines was improved (mostly controlled by the LLM now)
-* Add a task queue for the agent, which is executed in a separate and thread and
-   * allows the language server to be initialized in the background, making the MCP server respond to requests
-     immediately upon startup,
-   * ensures that all tool executions are fully synchronized (executed linearly).
-* `SearchForPatternTool`: Better default, extended parameters and description for restricting the search
-* Language support:
-   * Better support for C# by switching from `omnisharp` to Microsoft's official C# language server.
-   * **Add support for Clojure, Elixir and Terraform. New language servers for C# and typescript.**
-   * Experimental language server implementations can now be accessed by users through configuring the `language` field
-* Configuration:
-   * Add option `web_dashboard_open_on_launch` (allowing the dashboard to be enabled without opening a browser window) 
-   * Add options `record_tool_usage_stats` and `token_count_estimator`
-   * Serena config, modes and contexts can now be adjusted from the user's home directory.
-   * Extended CLI to help with configuration
-* Dashboard:
-  * Displaying tool usage statistics if enabled in the config
+* **asyncioの使用を最小限に抑え**、安定性を向上させ、回避策の必要性を減らしました
+   * 新しく開発された完全同期LSPライブラリ`solidlsp`（`multilspy`から派生）に切り替え、
+     `multilspy`のフォーク（src/multilspy）を削除
+   * Serenaダッシュボードでfastapi（asyncioを使用）からFlaskに切り替え
+   * MCPサーバーは現在唯一のasyncioベースのコンポーネントであり、コンポーネント間のループ汚染を解決し、
+     プロセス分離が不要になりました。
+     Windowsでの非グレースフルシャットダウンも不要です。
+* **編集ツールの改善**：編集ロジックが簡素化され、改善され、より堅牢になりました。
+   * LLMが理解できなかったため、「最小インデント」ロジックは削除されました。
+   * 空行の挿入ロジックが改善されました（現在は主にLLMによって制御されます）
+* エージェントにタスクキューを追加し、別のスレッドで実行されます。
+   * これにより、言語サーバーをバックグラウンドで初期化でき、MCPサーバーは起動直後にリクエストに応答できます。
+   * すべてのツール実行が完全に同期される（直線的に実行される）ことを保証します。
+* `SearchForPatternTool`：検索を制限するためのより良いデフォルト、拡張されたパラメータと説明
+* 言語サポート:
+   * `omnisharp`からMicrosoftの公式C#言語サーバーに切り替えることで、C#のサポートを改善。
+   * **Clojure、Elixir、Terraformのサポートを追加。C#とtypescript用の新しい言語サーバー。**
+   * 実験的な言語サーバー実装は、`language`フィールドを設定することでユーザーがアクセスできるようになりました
+* 設定:
+   * オプション`web_dashboard_open_on_launch`を追加（ブラウザウィンドウを開かずにダッシュボードを有効にできる）
+   * オプション`record_tool_usage_stats`と`token_count_estimator`を追加
+   * Serenaの設定、モード、コンテキストがユーザーのホームディレクトリから調整できるようになりました。
+   * 設定を支援するための拡張CLI
+* ダッシュボード:
+  * 設定で有効になっている場合、ツール使用統計を表示
 
-Fixes:
-* Fix `ExecuteShellCommandTool` and `GetCurrentConfigTool` hanging on Windows
-* Fix project activation by name via `--project` not working (was broken in previous release) 
-* Improve handling of indentation and newlines in symbolic editing tools
-* Fix `InsertAfterSymbolTool` failing for insertions at the end of a file that did not end with a newline
-* Fix `InsertBeforeSymbolTool` inserting in the wrong place in the absence of empty lines above the reference symbol
-* Fix `ReplaceSymbolBodyTool` changing whitespace before/after the symbol
-* Fix repository indexing not following links and catch exceptions during indexing, allowing indexing
-  to continue even if unexpected errors occur for individual files.
-* Fix `ImportError` in Ruby language server.
-* Fix some issues with gitignore matching and interpreting of regexes in `search_for_pattern` tool.
+修正:
+* Windowsで`ExecuteShellCommandTool`と`GetCurrentConfigTool`がハングする問題を修正
+* `--project`による名前でのプロジェクトアクティベーションが機能しない問題を修正（前のリリースで壊れていた）
+* シンボリック編集ツールでのインデントと改行の処理を改善
+* 改行で終わらないファイルの末尾への挿入で`InsertAfterSymbolTool`が失敗する問題を修正
+* 参照シンボルの上に空行がない場合に`InsertBeforeSymbolTool`が間違った場所に挿入する問題を修正
+* `ReplaceSymbolBodyTool`がシンボルの前後の空白を変更する問題を修正
+* リポジトリのインデックス作成がリンクをたどらず、インデックス作成中に例外をキャッチし、
+  個々のファイルで予期しないエラーが発生した場合でもインデックス作成を続行できるように修正。
+* Ruby言語サーバーでの`ImportError`を修正。
+* `search_for_pattern`ツールでのgitignoreマッチングと正規表現の解釈に関するいくつかの問題を修正。
 
 # 2025-06-20
 
-* **Overhaul and major improvement of editing tools!**
-  This represents a very important change in Serena. Symbols can now be addressed by their `name_path` (including nested ones)
-  and we introduced a regex-based replaced tools. We tuned the prompts and tested the new editing mechanism.
-  It is much more reliable, flexible, and at the same time uses fewer tokens.
-  The line-replacement tools are disabled by default and deprecated, we will likely remove them soon.
-* **Better multi-project support and zero-config setup**: We significantly simplified the config setup, you no longer need to manually
-  create `project.yaml` for each project. Project activation is now always available. 
-  Any project can now be activated by just asking the LLM to do so and passing the path to a repo.
-* Dashboard as web app and possibility to shut down Serena from it (or the old log GUI).
-* Possibility to index your project beforehand, accelerating Serena's tools.
-* Initial prompt for project supported (has to be added manually for the moment)
-* Massive performance improvement of pattern search tool
-* Use **process isolation** to fix stability issues and deadlocks (see #170). 
-  This uses separate process for the MCP server, the Serena agent and the dashboard in order to fix asyncio-related issues.
+* **編集ツールの大規模な見直しと大幅な改善！**
+  これはSerenaの非常に重要な変更です。シンボルは`name_path`（ネストされたものを含む）でアドレス指定できるようになり、
+  正規表現ベースの置換ツールを導入しました。プロンプトを調整し、新しい編集メカニズムをテストしました。
+  はるかに信頼性が高く、柔軟で、同時により少ないトークンを使用します。
+  行置換ツールはデフォルトで無効になっており、非推奨です。まもなく削除する予定です。
+* **マルチプロジェクトサポートの向上とゼロコンフィグ設定**：設定を大幅に簡素化し、各プロジェクトの`project.yaml`を手動で作成する必要がなくなりました。
+  プロジェクトのアクティベーションは常に利用可能です。
+  リポジトリへのパスを渡すだけで、LLMに依頼するだけでどのプロジェクトもアクティブ化できるようになりました。
+* Webアプリとしてのダッシュボードと、そこから（または古いログGUIから）Serenaをシャットダウンする可能性。
+* 事前にプロジェクトをインデックス化する可能性があり、Serenaのツールを高速化します。
+* プロジェクトの初期プロンプトをサポート（現時点では手動で追加する必要があります）
+* パターン検索ツールの大幅なパフォーマンス向上
+* **プロセス分離**を使用して、安定性の問題とデッドロックを修正（#170参照）。
+  これにより、MCPサーバー、Serenaエージェント、ダッシュボードに個別のプロセスを使用し、asyncio関連の問題を修正します。
 
 # 2025-05-24
 
-* Important new feature: **configurability of mode and context**, allowing better integration in a variety of clients.
-  See corresponding section in readme - Serena can now be integrated in IDE assistants in a more productive way. 
-  You can now also do things like switching to one-shot planning mode, ask to plan something (which will create a memory),
-  then switch to interactive editing mode in the next conversation and work through the plan read from the memory.
-* Some improvements to prompts.
+* 重要な新機能：**モードとコンテキストの設定可能性**により、さまざまなクライアントへのより良い統合が可能になります。
+  readmeの対応するセクションを参照してください - SerenaはIDEアシスタントにより生産的な方法で統合できるようになりました。
+  また、ワンショット計画モードに切り替えたり、何かを計画するように依頼したり（これによりメモリが作成されます）、
+  次の会話で対話型編集モードに切り替えて、メモリから読み取った計画を実行したりすることもできます。
+* プロンプトのいくつかの改善。
 
 # 2025-05-21
 
-**Significant improvement in symbol finding!**
+**シンボル検索の大幅な改善！**
 
-* Serena core:
-    * `FindSymbolTool` now can look for symbols by specifying paths to them, not just the symbol name
-* Language Servers:
-    * Fixed `gopls` initialization
-    * Symbols retrieved through the symbol tree or through overview methods now are linked to their parents
+* Serenaコア:
+    * `FindSymbolTool`は、シンボル名だけでなく、パスを指定してシンボルを検索できるようになりました
+* 言語サーバー:
+    * `gopls`の初期化を修正
+    * シンボルツリーまたは概要メソッドを介して取得されたシンボルが、親にリンクされるようになりました
 
 
 # 2025-05-19
 
-* Serena core:
-    * Bugfix in `FindSymbolTool` (a bug fixed in LS)
-    * Fix in `ListDirTool`: Do not ignore files with extensions not understood by the language server, only skip ignored directories
-      (error introduced in previous version)
-    * Merged the two overview tools (for directories and files) into a single one: `GetSymbolsOverviewTool`
-    * One-click setup for Cline enabled
-    * `SearchForPatternTool` can now (optionally) search in the entire project
-    * New tool `RestartLanguageServerTool` for restarting the language server (in case of other sources of editing apart from Serena)
-    * Fix `CheckOnboardingPerformedTool`:
-        * Tool description was incompatible with project change
-        * Returned result was not as useful as it could be (now added list of memories)
+* Serenaコア:
+    * `FindSymbolTool`のバグ修正（LSで修正されたバグ）
+    * `ListDirTool`の修正：言語サーバーが理解できない拡張子を持つファイルを無視せず、無視されたディレクトリのみをスキップします
+      （前のバージョンで導入されたエラー）
+    * 2つの概要ツール（ディレクトリ用とファイル用）を1つに統合：`GetSymbolsOverviewTool`
+    * Clineのワンクリックセットアップを有効化
+    * `SearchForPatternTool`は（オプションで）プロジェクト全体で検索できるようになりました
+    * 言語サーバーを再起動するための新しいツール`RestartLanguageServerTool`（Serena以外の編集ソースがある場合）
+    * `CheckOnboardingPerformedTool`の修正：
+        * ツールの説明がプロジェクトの変更と互換性がありませんでした
+        * 返された結果は、本来あるべきほど有用ではありませんでした（メモリのリストが追加されました）
 
-* Language Servers:
-    * Add further file extensions considered by the language servers for Python (.pyi), JavaScript (.jsx) and TypeScript (.tsx, .jsx)
-    * Updated multilspy, adding support for Kotlin, Dart and C/C++ and several improvements.
-    * Added support for PHP
+* 言語サーバー:
+    * Python（.pyi）、JavaScript（.jsx）、TypeScript（.tsx、.jsx）の言語サーバーが考慮するファイル拡張子を追加
+    * multilspyを更新し、Kotlin、Dart、C/C++のサポートといくつかの改善を追加。
+    * PHPのサポートを追加
     
 
 # 2025-04-07
 
-> **Breaking Config Changes**: make sure to set `ignore_all_files_in_gitignore`, remove `ignore_dirs`
->  and (optionally) set `ignore_paths` in your project configs. See [updated config template](myproject.template.yml)
+> **破壊的な設定変更**：プロジェクト設定で`ignore_all_files_in_gitignore`を設定し、`ignore_dirs`を削除し、
+> （オプションで）`ignore_paths`を設定してください。[更新された設定テンプレート](myproject.template.yml)を参照してください
 
-* Serena core:
-    * New tool: FindReferencingCodeSnippets
-    * Adjusted prompt in CreateTextFileTool to prevent writing partial content (see [here](https://www.reddit.com/r/ClaudeAI/comments/1jpavtm/comment/mloek1x/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button)).
-    * FindSymbolTool: allow passing a file for restricting search, not just a directory (Gemini was too dumb to pass directories)
-    * Native support for gitignore files for configuring files to be ignored by serena. See also
-      in *Language Servers* section below.
-    * **Major Feature**: Allow Serena to switch between projects (project activation)
-        * Add central Serena configuration in `serena_config.yml`, which 
-            * contains the list of available projects
-            * allows to configure whether project activation is enabled
-            * now contains the GUI logging configuration (project configurations no longer do)
-        * Add new tools `activate_project` and `get_active_project`
-        * Providing a project configuration file in the launch parameters is now optional
-* Logging:
-    * Improve error reporting in case of initialization failure: 
-      open a new GUI log window showing the error or ensure that the existing log window remains visible for some time
-* Language Servers:
-    * Fix C# language server initialization issue when the project path contains spaces
-    * Native support for gitignore in overview, document-tree and find_references operations.
-      This is an **important** addition, since previously things like `venv` and `node_modules` were scanned
-      and were likely responsible for slowness of tools and even server crashes (presumably due to OOM errors).
+* Serenaコア:
+    * 新しいツール：FindReferencingCodeSnippets
+    * 部分的なコンテンツの書き込みを防ぐためにCreateTextFileToolのプロンプトを調整しました（[こちら](https://www.reddit.com/r/ClaudeAI/comments/1jpavtm/comment/mloek1x/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button)を参照）。
+    * FindSymbolTool：検索を制限するためにディレクトリだけでなくファイルを渡すことを許可（Geminiはディレクトリを渡すのが苦手だったため）
+    * serenaが無視するファイルを設定するためのgitignoreファイルのネイティブサポート。以下の*言語サーバー*セクションも参照してください。
+    * **主要機能**：Serenaがプロジェクトを切り替えることを許可（プロジェクトのアクティベーション）
+        * `serena_config.yml`に中央のSerena設定を追加します。
+            * 利用可能なプロジェクトのリストが含まれます
+            * プロジェクトのアクティベーションが有効かどうかを設定できます
+            * GUIロギング設定が含まれるようになりました（プロジェクト設定には含まれなくなりました）
+        * 新しいツール`activate_project`と`get_active_project`を追加
+        * 起動パラメータでプロジェクト設定ファイルを提供することはオプションになりました
+* ロギング:
+    * 初期化失敗時のエラー報告を改善：
+      エラーを示す新しいGUIログウィンドウを開くか、既存のログウィンドウがしばらく表示されるようにします
+* 言語サーバー:
+    * プロジェクトパスにスペースが含まれている場合のC#言語サーバーの初期化の問題を修正
+    * 概要、ドキュメントツリー、find_references操作でのgitignoreのネイティブサポート。
+      これは**重要**な追加です。以前は`venv`や`node_modules`などがスキャンされ、
+      ツールの遅延やサーバーのクラッシュ（おそらくOOMエラーが原因）の原因となっていました。
 * Agno: 
-    * Fix Agno reloading mechanism causing failures when initializing the sqlite memory database #8
-    * Fix Serena GUI log window not capturing logs after initialization
+    * sqliteメモリデータベースの初期化時に失敗するAgnoのリロードメカニズムを修正 #8
+    * 初期化後にSerena GUIログウィンドウがログをキャプチャしない問題を修正
 
 # 2025-04-01
 
-Initial public version
+最初の公開バージョン

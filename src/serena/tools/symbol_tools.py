@@ -36,11 +36,11 @@ def _sanitize_symbol_dict(symbol_dict: dict[str, Any]) -> dict[str, Any]:
 
 
 class RestartLanguageServerTool(Tool, ToolMarkerOptional):
-    """Restarts the language server, may be necessary when edits not through Serena happen."""
+    """言語サーバーを再起動します。Serenaを介さない編集が行われた場合に必要になることがあります。"""
 
     def apply(self) -> str:
-        """Use this tool only on explicit user request or after confirmation.
-        It may be necessary to restart the language server if it hangs.
+        """このツールは、ユーザーからの明示的な要求または確認後にのみ使用してください。
+        言語サーバーがハングした場合に再起動する必要がある場合があります。
         """
         self.agent.reset_language_server()
         return SUCCESS_RESULT
@@ -48,20 +48,19 @@ class RestartLanguageServerTool(Tool, ToolMarkerOptional):
 
 class GetSymbolsOverviewTool(Tool, ToolMarkerSymbolicRead):
     """
-    Gets an overview of the top-level symbols defined in a given file.
+    指定されたファイルで定義されているトップレベルのシンボルの概要を取得します。
     """
 
     def apply(self, relative_path: str, max_answer_chars: int = -1) -> str:
         """
-        Use this tool to get a high-level understanding of the code symbols in a file.
-        This should be the first tool to call when you want to understand a new file, unless you already know
-        what you are looking for.
+        このツールを使用して、ファイル内のコードシンボルの概要を把握します。
+        探しているものが既にわかっている場合を除き、新しいファイルを理解したい場合に最初に呼び出すべきツールです。
 
-        :param relative_path: the relative path to the file to get the overview of
-        :param max_answer_chars: if the overview is longer than this number of characters,
-            no content will be returned. -1 means the default value from the config will be used.
-            Don't adjust unless there is really no other way to get the content required for the task.
-        :return: a JSON object containing info about top-level symbols in the file
+        :param relative_path: 概要を取得するファイルの相対パス
+        :param max_answer_chars: 概要がこの文字数より長い場合、
+            内容は返されません。-1は設定のデフォルト値が使用されることを意味します。
+            タスクに必要なコンテンツを取得する他の方法が本当にない限り、調整しないでください。
+        :return: ファイル内のトップレベルシンボルに関する情報を含むJSONオブジェクト
         """
         symbol_retriever = self.create_language_server_symbol_retriever()
         file_path = os.path.join(self.project.project_root, relative_path)
@@ -79,7 +78,7 @@ class GetSymbolsOverviewTool(Tool, ToolMarkerSymbolicRead):
 
 class FindSymbolTool(Tool, ToolMarkerSymbolicRead):
     """
-    Performs a global (or local) search for symbols with/containing a given name/substring (optionally filtered by type).
+    指定された名前/部分文字列を持つシンボルを（オプションで型でフィルタリングして）グローバル（またはローカル）に検索します。
     """
 
     def apply(
@@ -94,55 +93,54 @@ class FindSymbolTool(Tool, ToolMarkerSymbolicRead):
         max_answer_chars: int = -1,
     ) -> str:
         """
-        Retrieves information on all symbols/code entities (classes, methods, etc.) based on the given `name_path`,
-        which represents a pattern for the symbol's path within the symbol tree of a single file.
-        The returned symbol location can be used for edits or further queries.
-        Specify `depth > 0` to retrieve children (e.g., methods of a class).
+        指定された`name_path`に基づいて、すべてのシンボル/コードエンティティ（クラス、メソッドなど）に関する情報を取得します。
+        `name_path`は、単一ファイル内のシンボルツリー内でのシンボルのパスのパターンを表します。
+        返されたシンボルの場所は、編集やさらなるクエリに使用できます。
+        子（クラスのメソッドなど）を取得するには、`depth > 0`を指定します。
 
-        The matching behavior is determined by the structure of `name_path`, which can
-        either be a simple name (e.g. "method") or a name path like "class/method" (relative name path)
-        or "/class/method" (absolute name path). Note that the name path is not a path in the file system
-        but rather a path in the symbol tree **within a single file**. Thus, file or directory names should never
-        be included in the `name_path`. For restricting the search to a single file or directory,
-        the `within_relative_path` parameter should be used instead. The retrieved symbols' `name_path` attribute
-        will always be composed of symbol names, never file or directory names.
+        マッチング動作は`name_path`の構造によって決まります。`name_path`は
+        単純な名前（例: "method"）または "class/method"（相対名パス）や
+        "/class/method"（絶対名パス）のような名前パスのいずれかです。名前パスはファイルシステム内のパスではなく、
+        **単一ファイル内**のシンボルツリー内のパスであることに注意してください。したがって、ファイル名やディレクトリ名を
+        `name_path`に含めるべきではありません。検索を単一のファイルまたはディレクトリに制限するには、
+        代わりに`within_relative_path`パラメータを使用する必要があります。取得されたシンボルの`name_path`属性は
+        常にシンボル名で構成され、ファイル名やディレクトリ名は含まれません。
 
-        Key aspects of the name path matching behavior:
-        - Trailing slashes in `name_path` play no role and are ignored.
-        - The name of the retrieved symbols will match (either exactly or as a substring)
-          the last segment of `name_path`, while other segments will restrict the search to symbols that
-          have a desired sequence of ancestors.
-        - If there is no starting or intermediate slash in `name_path`, there is no
-          restriction on the ancestor symbols. For example, passing `method` will match
-          against symbols with name paths like `method`, `class/method`, `class/nested_class/method`, etc.
-        - If `name_path` contains a `/` but doesn't start with a `/`, the matching is restricted to symbols
-          with the same ancestors as the last segment of `name_path`. For example, passing `class/method` will match against
-          `class/method` as well as `nested_class/class/method` but not `method`.
-        - If `name_path` starts with a `/`, it will be treated as an absolute name path pattern, meaning
-          that the first segment of it must match the first segment of the symbol's name path.
-          For example, passing `/class` will match only against top-level symbols like `class` but not against `nested_class/class`.
-          Passing `/class/method` will match against `class/method` but not `nested_class/class/method` or `method`.
+        名前パスのマッチング動作の主な側面:
+        - `name_path`の末尾のスラッシュは役割を果たさず、無視されます。
+        - 取得されたシンボルの名前は、`name_path`の最後のセグメントと（完全にまたは部分文字列として）一致し、
+          他のセグメントは、目的の祖先のシーケンスを持つシンボルに検索を制限します。
+        - `name_path`に開始または中間のスラッシュがない場合、
+          祖先シンボルに制限はありません。たとえば、`method`を渡すと、
+          `method`、`class/method`、`class/nested_class/method`などの名前パスを持つシンボルと一致します。
+        - `name_path`に`/`が含まれているが、`/`で始まっていない場合、マッチングは
+          `name_path`の最後のセグメントと同じ祖先を持つシンボルに制限されます。たとえば、`class/method`を渡すと、
+          `class/method`および`nested_class/class/method`と一致しますが、`method`とは一致しません。
+        - `name_path`が`/`で始まる場合、絶対名パスパターンとして扱われます。つまり、
+          その最初のセグメントはシンボルの名前パスの最初のセグメントと一致する必要があります。
+          たとえば、`/class`を渡すと、`class`のようなトップレベルのシンボルとのみ一致し、`nested_class/class`とは一致しません。
+          `/class/method`を渡すと、`class/method`と一致しますが、`nested_class/class/method`や`method`とは一致しません。
 
 
-        :param name_path: The name path pattern to search for, see above for details.
-        :param depth: Depth to retrieve descendants (e.g., 1 for class methods/attributes).
-        :param relative_path: Optional. Restrict search to this file or directory. If None, searches entire codebase.
-            If a directory is passed, the search will be restricted to the files in that directory.
-            If a file is passed, the search will be restricted to that file.
-            If you have some knowledge about the codebase, you should use this parameter, as it will significantly
-            speed up the search as well as reduce the number of results.
-        :param include_body: If True, include the symbol's source code. Use judiciously.
-        :param include_kinds: Optional. List of LSP symbol kind integers to include. (e.g., 5 for Class, 12 for Function).
-            Valid kinds: 1=file, 2=module, 3=namespace, 4=package, 5=class, 6=method, 7=property, 8=field, 9=constructor, 10=enum,
+        :param name_path: 検索する名前パスパターン。詳細については上記を参照してください。
+        :param depth: 子孫を取得する深さ（例: クラスのメソッド/属性の場合は1）。
+        :param relative_path: オプション。検索をこのファイルまたはディレクトリに制限します。Noneの場合、コードベース全体を検索します。
+            ディレクトリが渡された場合、検索はそのディレクトリ内のファイルに制限されます。
+            ファイルが渡された場合、検索はそのファイルに制限されます。
+            コードベースに関する知識がある場合は、このパラメータを使用すると、
+            検索が大幅に高速化され、結果の数も減少するため、使用する必要があります。
+        :param include_body: Trueの場合、シンボルのソースコードを含めます。賢明に使用してください。
+        :param include_kinds: オプション。含めるLSPシンボルの種類の整数のリスト。（例: クラスは5、関数は12）。
+            有効な種類: 1=file, 2=module, 3=namespace, 4=package, 5=class, 6=method, 7=property, 8=field, 9=constructor, 10=enum,
             11=interface, 12=function, 13=variable, 14=constant, 15=string, 16=number, 17=boolean, 18=array, 19=object,
             20=key, 21=null, 22=enum member, 23=struct, 24=event, 25=operator, 26=type parameter.
-            If not provided, all kinds are included.
-        :param exclude_kinds: Optional. List of LSP symbol kind integers to exclude. Takes precedence over `include_kinds`.
-            If not provided, no kinds are excluded.
-        :param substring_matching: If True, use substring matching for the last segment of `name`.
-        :param max_answer_chars: Max characters for the JSON result. If exceeded, no content is returned.
-            -1 means the default value from the config will be used.
-        :return: a list of symbols (with locations) matching the name.
+            指定しない場合、すべての種類が含まれます。
+        :param exclude_kinds: オプション。除外するLSPシンボルの種類の整数のリスト。`include_kinds`よりも優先されます。
+            指定しない場合、種類は除外されません。
+        :param substring_matching: Trueの場合、`name`の最後のセグメントに部分文字列マッチングを使用します。
+        :param max_answer_chars: JSON結果の最大文字数。超えた場合、コンテンツは返されません。
+            -1は設定のデフォルト値が使用されることを意味します。
+        :return: 名前に一致するシンボル（場所付き）のリスト。
         """
         parsed_include_kinds: Sequence[SymbolKind] | None = [SymbolKind(k) for k in include_kinds] if include_kinds else None
         parsed_exclude_kinds: Sequence[SymbolKind] | None = [SymbolKind(k) for k in exclude_kinds] if exclude_kinds else None
@@ -162,7 +160,7 @@ class FindSymbolTool(Tool, ToolMarkerSymbolicRead):
 
 class FindReferencingSymbolsTool(Tool, ToolMarkerSymbolicRead):
     """
-    Finds symbols that reference the symbol at the given location (optionally filtered by type).
+    指定された場所のシンボルを参照するシンボルを（オプションで型でフィルタリングして）検索します。
     """
 
     def apply(
@@ -174,16 +172,16 @@ class FindReferencingSymbolsTool(Tool, ToolMarkerSymbolicRead):
         max_answer_chars: int = -1,
     ) -> str:
         """
-        Finds references to the symbol at the given `name_path`. The result will contain metadata about the referencing symbols
-        as well as a short code snippet around the reference.
+        指定された`name_path`のシンボルへの参照を検索します。結果には、参照しているシンボルに関するメタデータと、
+        参照周辺の短いコードスニペットが含まれます。
 
-        :param name_path: for finding the symbol to find references for, same logic as in the `find_symbol` tool.
-        :param relative_path: the relative path to the file containing the symbol for which to find references.
-            Note that here you can't pass a directory but must pass a file.
-        :param include_kinds: same as in the `find_symbol` tool.
-        :param exclude_kinds: same as in the `find_symbol` tool.
-        :param max_answer_chars: same as in the `find_symbol` tool.
-        :return: a list of JSON objects with the symbols referencing the requested symbol
+        :param name_path: 参照を検索するシンボルを見つけるためのもので、`find_symbol`ツールと同じロジックです。
+        :param relative_path: 参照を検索するシンボルを含むファイルへの相対パス。
+            ここではディレクトリを渡すことはできず、ファイルを渡す必要があることに注意してください。
+        :param include_kinds: `find_symbol`ツールと同じです。
+        :param exclude_kinds: `find_symbol`ツールと同じです。
+        :param max_answer_chars: `find_symbol`ツールと同じです。
+        :return: 要求されたシンボルを参照しているシンボルを持つJSONオブジェクトのリスト
         """
         include_body = False  # It is probably never a good idea to include the body of the referencing symbols
         parsed_include_kinds: Sequence[SymbolKind] | None = [SymbolKind(k) for k in include_kinds] if include_kinds else None
@@ -214,7 +212,7 @@ class FindReferencingSymbolsTool(Tool, ToolMarkerSymbolicRead):
 
 class ReplaceSymbolBodyTool(Tool, ToolMarkerSymbolicEdit):
     """
-    Replaces the full definition of a symbol.
+    シンボルの完全な定義を置き換えます。
     """
 
     def apply(
@@ -224,12 +222,12 @@ class ReplaceSymbolBodyTool(Tool, ToolMarkerSymbolicEdit):
         body: str,
     ) -> str:
         r"""
-        Replaces the body of the symbol with the given `name_path`.
+        指定された`name_path`を持つシンボルの本体を置き換えます。
 
-        :param name_path: for finding the symbol to replace, same logic as in the `find_symbol` tool.
-        :param relative_path: the relative path to the file containing the symbol
-        :param body: the new symbol body. Important: Begin directly with the symbol definition and provide no
-            leading indentation for the first line (but do indent the rest of the body according to the context).
+        :param name_path: 置換するシンボルを見つけるためのもので、`find_symbol`ツールと同じロジックです。
+        :param relative_path: シンボルを含むファイルへの相対パス
+        :param body: 新しいシンボルの本体。重要：シンボルの定義から直接開始し、
+            最初の行には先頭のインデントを付けないでください（ただし、残りの本体はコンテキストに従ってインデントしてください）。
         """
         code_editor = self.create_code_editor()
         code_editor.replace_body(
@@ -242,7 +240,7 @@ class ReplaceSymbolBodyTool(Tool, ToolMarkerSymbolicEdit):
 
 class InsertAfterSymbolTool(Tool, ToolMarkerSymbolicEdit):
     """
-    Inserts content after the end of the definition of a given symbol.
+    指定されたシンボルの定義の末尾にコンテンツを挿入します。
     """
 
     def apply(
@@ -252,13 +250,13 @@ class InsertAfterSymbolTool(Tool, ToolMarkerSymbolicEdit):
         body: str,
     ) -> str:
         """
-        Inserts the given body/content after the end of the definition of the given symbol (via the symbol's location).
-        A typical use case is to insert a new class, function, method, field or variable assignment.
+        指定されたシンボルの定義の末尾に、指定された本体/コンテンツを挿入します（シンボルの場所を介して）。
+        典型的な使用例は、新しいクラス、関数、メソッド、フィールド、または変数割り当てを挿入することです。
 
-        :param name_path: name path of the symbol after which to insert content (definitions in the `find_symbol` tool apply)
-        :param relative_path: the relative path to the file containing the symbol
-        :param body: the body/content to be inserted. The inserted code shall begin with the next line after
-            the symbol.
+        :param name_path: コンテンツを挿入するシンボルの名前パス（`find_symbol`ツールの定義が適用されます）
+        :param relative_path: シンボルを含むファイルへの相対パス
+        :param body: 挿入する本体/コンテンツ。挿入されたコードは、
+            シンボルの後の次の行から開始する必要があります。
         """
         code_editor = self.create_code_editor()
         code_editor.insert_after_symbol(name_path, relative_file_path=relative_path, body=body)
@@ -267,7 +265,7 @@ class InsertAfterSymbolTool(Tool, ToolMarkerSymbolicEdit):
 
 class InsertBeforeSymbolTool(Tool, ToolMarkerSymbolicEdit):
     """
-    Inserts content before the beginning of the definition of a given symbol.
+    指定されたシンボルの定義の先頭にコンテンツを挿入します。
     """
 
     def apply(
@@ -277,13 +275,13 @@ class InsertBeforeSymbolTool(Tool, ToolMarkerSymbolicEdit):
         body: str,
     ) -> str:
         """
-        Inserts the given content before the beginning of the definition of the given symbol (via the symbol's location).
-        A typical use case is to insert a new class, function, method, field or variable assignment; or
-        a new import statement before the first symbol in the file.
+        指定されたシンボルの定義の先頭に、指定されたコンテンツを挿入します（シンボルの場所を介して）。
+        典型的な使用例は、新しいクラス、関数、メソッド、フィールド、または変数割り当てを挿入することです。または
+        ファイル内の最初のシンボルの前に新しいインポートステートメントを挿入します。
 
-        :param name_path: name path of the symbol before which to insert content (definitions in the `find_symbol` tool apply)
-        :param relative_path: the relative path to the file containing the symbol
-        :param body: the body/content to be inserted before the line in which the referenced symbol is defined
+        :param name_path: コンテンツを挿入する前のシンボルの名前パス（`find_symbol`ツールの定義が適用されます）
+        :param relative_path: シンボルを含むファイルへの相対パス
+        :param body: 参照されるシンボルが定義されている行の前に挿入される本体/コンテンツ
         """
         code_editor = self.create_code_editor()
         code_editor.insert_before_symbol(name_path, relative_file_path=relative_path, body=body)

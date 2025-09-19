@@ -1,63 +1,63 @@
-# Roadmap
+# ロードマップ
 
-This document gives an overview of the ongoing and future development of Serena.
-If you have a proposal or want to discuss something, feel free to open a discussion
-on Github. For a summary of the past development, see the [changelog](/CHANGELOG.md).
+このドキュメントでは、Serenaの現在および将来の開発の概要を説明します。
+提案がある場合や何かを議論したい場合は、Githubでディスカッションを開始してください。
+過去の開発の概要については、[changelog](/CHANGELOG.md)を参照してください。
 
-Want to see us reach our goals faster? You can help out with an issue, start a discussion, or 
-inform us about funding opportunities so that we can devote more time to the project.
+私たちの目標達成を早めたいですか？issueで協力したり、ディスカッションを開始したり、
+プロジェクトにもっと時間を割けるように資金調達の機会について教えてください。
 
-## Overall Goals
+## 全体的な目標
 
-Serena has the potential to be the go-to tool for most LLM coding tasks, since it is 
-unique in its ability to be used as MCP Server in any kind of environment
-while still being a capable agent. We want to achieve the following goals in terms of functionality:
+Serenaは、あらゆる環境でMCPサーバーとして使用できるユニークな能力を持ちながら、
+有能なエージェントでもあるため、ほとんどのLLMコーディングタスクの頼れるツールになる可能性を秘めています。
+機能面では、以下の目標を達成したいと考えています：
 
-1. Top performance (comparable to API-based coding agents) when used through official (free) clients like Claude Desktop.
-1. Lowering API costs and potentially improving performance of coding clients (Claude Code, Codex, Cline, Roo, Cursor/Windsurf/VSCode etc).
-1. Transparency and simplicity of use. Achieved through the dashboard/logging GUI.
-1. Integrations with major frameworks that don't accept MCP. Usable as a library.
+1. Claude Desktopのような公式（無料）クライアントを介して使用した場合の最高のパフォーマンス（APIベースのコーディングエージェントに匹敵）。
+2. コーディングクライアント（Claude Code、Codex、Cline、Roo、Cursor/Windsurf/VSCodeなど）のAPIコストを削減し、パフォーマンスを向上させる可能性。
+3. 透明性と使いやすさ。ダッシュボード/ロギングGUIによって実現。
+4. MCPを受け入れない主要なフレームワークとの統合。ライブラリとして使用可能。
 
-Apart from the functional goals, we have the goal of having great code design, so that Serena can be viewed
-as a reference for how to implement MCP Servers. Such projects are an emerging technology, and
-best practices are yet to be determined. We will share our experiences in [lessons learned](/lessons_learned.md).
+機能的な目標とは別に、SerenaがMCPサーバーの実装方法のリファレンスと見なされるように、
+優れたコード設計を持つという目標があります。このようなプロジェクトは新興技術であり、
+ベストプラクティスはまだ決定されていません。私たちの経験は[学んだ教訓](/lessons_learned.md)で共有します。
 
 
-## Immediate/Ongoing
+## 直近/進行中
 
-- Support for projects using multiple programming languages.
-- Evaluate whether `ReplaceLinesTool` can be removed in favor of a more reliable and performant editing approach.
-- Generally experiment with various approaches to editing tools
-- Manual evaluation on selected tasks from SWE-verified
-- Manual evaluation of cost-lowering and performance when used within popular non-MCP agents
-- Improvements in prompts, in particular giving examples and extending modes and contexts
+- 複数のプログラミング言語を使用するプロジェクトのサポート。
+- より信頼性が高くパフォーマンスの高い編集アプローチを優先して`ReplaceLinesTool`を削除できるかどうかを評価。
+- 編集ツールへのさまざまなアプローチを一般的に実験する
+- SWE-verifiedから選択したタスクに関する手動評価
+- 人気のある非MCPエージェント内で使用した場合のコスト削減とパフォーマンスの手動評価
+- プロンプトの改善、特に例の提示とモードとコンテキストの拡張
 
-## Upcoming
+## 今後の予定
 
-- Publishing Serena as a package that can also be used as library
-- Use linting and type-hierarchy from the LSP in tools
-- Tools for refactoring (rename, move) - speculative, maybe won't do this.
-- Tracking edits and rolling them back with the dashboard
-- Improve configurability and safety of shell tool. Maybe autogeneration of tools from a list of commands and descriptions.
-- Transparent comparison with DesktopCommander and ...
-- Automatic evaluation using OpenHands, submission to SWE-Bench
-- Evaluation whether incorporating other MCPs increases performance or usability (memory bank is a candidate)
-- More documentation and best practices
+- ライブラリとしても使用できるパッケージとしてSerenaを公開
+- ツールでLSPからのリンティングと型階層を使用
+- リファクタリング用のツール（名前の変更、移動） - 推測であり、行わない可能性あり。
+- ダッシュボードで編集を追跡し、ロールバックする
+- シェルツールの設定可能性と安全性を向上させる。コマンドと説明のリストからツールを自動生成する可能性。
+- DesktopCommanderとの透明性のある比較と...
+- OpenHandsを使用した自動評価、SWE-Benchへの提出
+- 他のMCPを組み込むことがパフォーマンスや使いやすさを向上させるかどうかの評価（メモリバンクが候補）
+- より多くのドキュメントとベストプラクティス
 
-## Stretch
+## ストレッチゴール
 
-- Allow for sandboxing and parallel instances of Serena, maybe use openhands or codex for that
-- Incorporate a verifier model or generally a second model (maybe for applying edits) as a tool.
-- Building on the above, allow for the second model itself to be reachable through an MCP server, so it can be used for free
-- Tracking edits performed with shell tools
+- Serenaのサンドボックス化と並列インスタンスを許可する、そのためにopenhandsやcodexを使用する可能性
+- 検証モデルまたは一般的に2番目のモデル（編集を適用するためなど）をツールとして組み込む。
+- 上記に基づいて、2番目のモデル自体がMCPサーバーを介して到達可能になり、無料で利用できるようにする
+- シェルツールで実行された編集の追跡
 
-## Beyond Serena
+## Serenaの先へ
 
-The technologies and approaches taken in Serena can be used for various research and service ideas. Some thought that we had are:
+Serenaで採用されている技術とアプローチは、さまざまな研究やサービスのアイデアに利用できます。私たちが考えたいくつかのアイデアは次のとおりです：
 
-- PR and issue assistant working with GitHub, similar to how [OpenHands](https://github.com/All-Hands-AI/OpenHands) 
-  and [qodo](https://github.com/qodo-ai/pr-agent) operate. Should be callable through @serena
-- Tuning a coding LLM with Serena's tools with RL on one-shot tasks. We would need compute-funding for that
-- Develop a web app to quantitatively compare the performance of various agents by scraping PRs and manually crafted metadata.
-  The main metric for coding agents should be *developer experience*, and that is hard to grasp and is poorly correlated with
-  performance on current benchmarks.
+- [OpenHands](https://github.com/All-Hands-AI/OpenHands)や[qodo](https://github.com/qodo-ai/pr-agent)のように、
+  GitHubと連携するPRおよびissueアシスタント。@serenaを介して呼び出し可能であるべき
+- ワンショットタスクでRLを使用してSerenaのツールでコーディングLLMをチューニングする。そのためには計算資金が必要
+- PRをスクレイピングし、手動で作成したメタデータを使用して、さまざまなエージェントのパフォーマンスを定量的に比較するWebアプリを開発する。
+  コーディングエージェントの主要な指標は*開発者エクスペリエンス*であるべきであり、それは把握するのが難しく、
+  現在のベンチマークでのパフォーマンスとの相関が低い。

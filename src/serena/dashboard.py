@@ -97,17 +97,17 @@ class SerenaDashboardAPI:
         @self._app.route("/clear_tool_stats", methods=["POST"])
         def clear_tool_stats_route() -> dict[str, str]:
             self._clear_tool_stats()
-            return {"status": "cleared"}
+            return {"status": "消去済み"}
 
         @self._app.route("/get_token_count_estimator_name", methods=["GET"])
         def get_token_count_estimator_name() -> dict[str, str]:
-            estimator_name = self._tool_usage_stats.token_estimator_name if self._tool_usage_stats else "unknown"
+            estimator_name = self._tool_usage_stats.token_estimator_name if self._tool_usage_stats else "不明"
             return {"token_count_estimator_name": estimator_name}
 
         @self._app.route("/shutdown", methods=["PUT"])
         def shutdown() -> dict[str, str]:
             self._shutdown()
-            return {"status": "shutting down"}
+            return {"status": "シャットダウン中"}
 
     def _get_log_messages(self, request_log: RequestLog) -> ResponseLog:
         all_messages = self._memory_log_handler.get_log_messages()
@@ -130,7 +130,7 @@ class SerenaDashboardAPI:
             self._tool_usage_stats.clear()
 
     def _shutdown(self) -> None:
-        log.info("Shutting down Serena")
+        log.info("Serenaをシャットダウンしています")
         if self._shutdown_callback:
             self._shutdown_callback()
         else:
@@ -149,7 +149,7 @@ class SerenaDashboardAPI:
             except OSError:
                 port += 1
 
-        raise RuntimeError(f"No free ports found starting from {start_port}")
+        raise RuntimeError(f"{start_port}から始まる空きポートが見つかりません")
 
     def run(self, host: str = "0.0.0.0", port: int = 0x5EDA) -> int:
         """

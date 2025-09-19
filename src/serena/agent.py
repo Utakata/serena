@@ -74,7 +74,7 @@ class MemoriesManager:
     def load_memory(self, name: str) -> str:
         memory_file_path = self._get_memory_file_path(name)
         if not memory_file_path.exists():
-            return f"Memory file {name} not found, consider creating it with the `write_memory` tool if you need it."
+            return f"メモリファイル {name} が見つかりません。必要であれば `write_memory` ツールで作成することを検討してください。"
         with open(memory_file_path, encoding="utf-8") as f:
             return f.read()
 
@@ -82,7 +82,7 @@ class MemoriesManager:
         memory_file_path = self._get_memory_file_path(name)
         with open(memory_file_path, "w", encoding="utf-8") as f:
             f.write(content)
-        return f"Memory {name} written."
+        return f"メモリ {name} が書き込まれました。"
 
     def list_memories(self) -> list[str]:
         return [f.name.replace(".md", "") for f in self._memory_dir.iterdir() if f.is_file()]
@@ -90,7 +90,7 @@ class MemoriesManager:
     def delete_memory(self, name: str) -> str:
         memory_file_path = self._get_memory_file_path(name)
         memory_file_path.unlink()
-        return f"Memory {name} deleted."
+        return f"メモリ {name} が削除されました。"
 
 
 class AvailableTools:
@@ -144,7 +144,7 @@ class SerenaAgent:
         # adjust log level
         serena_log_level = self.serena_config.log_level
         if Logger.root.level > serena_log_level:
-            log.info(f"Changing the root logger level to {serena_log_level}")
+            log.info(f"ルートロガーのレベルを {serena_log_level} に変更します")
             Logger.root.setLevel(serena_log_level)
 
         def get_memory_log_handler() -> MemoryLogHandler:
@@ -158,7 +158,7 @@ class SerenaAgent:
         self._gui_log_viewer: Optional["GuiLogViewer"] = None
         if self.serena_config.gui_log_window_enabled:
             if platform.system() == "Darwin":
-                log.warning("GUI log window is not supported on macOS")
+                log.warning("GUIログウィンドウはmacOSではサポートされていません")
             else:
                 # even importing on macOS may fail if tkinter dependencies are unavailable (depends on Python interpreter installation
                 # which uv used as a base, unfortunately)
@@ -183,7 +183,7 @@ class SerenaAgent:
         self._tool_usage_stats: ToolUsageStats | None = None
         if self.serena_config.record_tool_usage_stats:
             token_count_estimator = RegisteredTokenCountEstimator[self.serena_config.token_count_estimator]
-            log.info(f"Tool usage statistics recording is enabled with token count estimator: {token_count_estimator.name}.")
+            log.info(f"ツール使用統計の記録がトークン数推定器で有効になっています: {token_count_estimator.name}")
             self._tool_usage_stats = ToolUsageStats(token_count_estimator)
 
         # start the dashboard (web frontend), registering its log handler
@@ -192,7 +192,7 @@ class SerenaAgent:
                 get_memory_log_handler(), tool_names, agent=self, tool_usage_stats=self._tool_usage_stats
             ).run_in_thread()
             dashboard_url = f"http://127.0.0.1:{port}/dashboard/index.html"
-            log.info("Serena web dashboard started at %s", dashboard_url)
+            log.info("Serena Webダッシュボードが %s で起動しました", dashboard_url)
             if self.serena_config.web_dashboard_open_on_launch:
                 # open the dashboard URL in the default web browser (using a separate process to control
                 # output redirection)
@@ -201,10 +201,10 @@ class SerenaAgent:
                 process.join(timeout=1)
 
         # log fundamental information
-        log.info(f"Starting Serena server (version={serena_version()}, process id={os.getpid()}, parent process id={os.getppid()})")
-        log.info("Configuration file: %s", self.serena_config.config_file_path)
-        log.info("Available projects: {}".format(", ".join(self.serena_config.project_names)))
-        log.info(f"Loaded tools ({len(self._all_tools)}): {', '.join([tool.get_name_from_cls() for tool in self._all_tools.values()])}")
+        log.info(f"Serenaサーバーを起動します (バージョン={serena_version()}, プロセスID={os.getpid()}, 親プロセスID={os.getppid()})")
+        log.info("設定ファイル: %s", self.serena_config.config_file_path)
+        log.info("利用可能なプロジェクト: {}".format(", ".join(self.serena_config.project_names)))
+        log.info(f"ロードされたツール ({len(self._all_tools)}): {', '.join([tool.get_name_from_cls() for tool in self._all_tools.values()])}")
 
         self._check_shell_settings()
 
@@ -218,7 +218,7 @@ class SerenaAgent:
 
         self._base_tool_set = ToolSet.default().apply(*tool_inclusion_definitions)
         self._exposed_tools = AvailableTools([t for t in self._all_tools.values() if self._base_tool_set.includes_name(t.get_name())])
-        log.info(f"Number of exposed tools: {len(self._exposed_tools)}")
+        log.info(f"公開されるツールの数: {len(self._exposed_tools)}")
 
         # create executor for starting the language server and running tools in another thread
         # This executor is used to achieve linear task execution, so it is important to use a single-threaded executor.
@@ -243,7 +243,7 @@ class SerenaAgent:
             try:
                 self.activate_project_from_path_or_name(project)
             except Exception as e:
-                log.error(f"Error activating project '{project}' at startup: {e}", exc_info=e)
+                log.error(f"起動時にプロジェクト '{project}' のアクティベート中にエラーが発生しました: {e}", exc_info=e)
 
     def get_context(self) -> SerenaAgentContext:
         return self._context
@@ -259,7 +259,7 @@ class SerenaAgent:
             comspec = os.environ.get("COMSPEC", "")
             if "bash" in comspec:
                 os.environ["COMSPEC"] = ""  # force use of default shell
-                log.info("Adjusting COMSPEC environment variable to use the default shell instead of '%s'", comspec)
+                log.info("COMSPEC環境変数を調整して、'%s'の代わりにデフォルトのシェルを使用するようにしました", comspec)
 
     def _ide_context_tool_inclusion_definitions(self, project_root_or_name: str | None) -> list[ToolInclusionDefinition]:
         """
@@ -290,10 +290,10 @@ class SerenaAgent:
         if self._tool_usage_stats is not None:
             input_str = str(input_kwargs)
             output_str = str(tool_result)
-            log.debug(f"Recording tool usage for tool '{tool_name}'")
+            log.debug(f"ツール '{tool_name}' のツール使用状況を記録しています")
             self._tool_usage_stats.record_tool_usage(tool_name, input_str, output_str)
         else:
-            log.debug(f"Tool usage statistics recording is disabled, not recording usage of '{tool_name}'.")
+            log.debug(f"ツール使用統計の記録が無効になっているため、'{tool_name}' の使用状況を記録しません。")
 
     @staticmethod
     def _open_dashboard(url: str) -> None:
@@ -313,7 +313,7 @@ class SerenaAgent:
         """
         project = self.get_active_project()
         if project is None:
-            raise ValueError("Cannot get project root if no project is active.")
+            raise ValueError("アクティブなプロジェクトがない場合、プロジェクトルートを取得できません。")
         return project.project_root
 
     def get_exposed_tool_instances(self) -> list["Tool"]:
@@ -339,7 +339,7 @@ class SerenaAgent:
         """
         project = self.get_active_project()
         if project is None:
-            raise ValueError("No active project. Please activate a project first.")
+            raise ValueError("アクティブなプロジェクトがありません。まずプロジェクトをアクティブにしてください。")
         return project
 
     def set_modes(self, modes: list[SerenaAgentMode]) -> None:
@@ -351,7 +351,7 @@ class SerenaAgent:
         self._modes = modes
         self._update_active_tools()
 
-        log.info(f"Set modes to {[mode.name for mode in modes]}")
+        log.info(f"モードを {[mode.name for mode in modes]} に設定しました")
 
     def get_active_modes(self) -> list[SerenaAgentMode]:
         """
@@ -365,14 +365,14 @@ class SerenaAgent:
 
     def create_system_prompt(self) -> str:
         available_markers = self._exposed_tools.tool_marker_names
-        log.info("Generating system prompt with available_tools=(see exposed tools), available_markers=%s", available_markers)
+        log.info("利用可能なツール=(公開されたツールを参照), 利用可能なマーカー=%s でシステムプロンプトを生成しています", available_markers)
         system_prompt = self.prompt_factory.create_system_prompt(
             context_system_prompt=self._format_prompt(self._context.prompt),
             mode_system_prompts=[self._format_prompt(mode.prompt) for mode in self._modes],
             available_tools=self._exposed_tools.tool_names,
             available_markers=available_markers,
         )
-        log.info("System prompt:\n%s", system_prompt)
+        log.info("システムプロンプト:\n%s", system_prompt)
         return system_prompt
 
     def _update_active_tools(self) -> None:
@@ -393,7 +393,7 @@ class SerenaAgent:
             if tool_set.includes_name(tool_instance.get_name())
         }
 
-        log.info(f"Active tools ({len(self._active_tools)}): {', '.join(self.get_active_tool_names())}")
+        log.info(f"アクティブなツール ({len(self._active_tools)}): {', '.join(self.get_active_tool_names())}")
 
     def issue_task(self, task: Callable[[], Any], name: str | None = None) -> Future:
         """
@@ -412,7 +412,7 @@ class SerenaAgent:
                 with LogTime(task_name, logger=log):
                     return task()
 
-            log.info(f"Scheduling {task_name}")
+            log.info(f"{task_name} をスケジューリングしています")
             return self._task_executor.submit(task_execution_wrapper)
 
     def execute_task(self, task: Callable[[], T]) -> T:
@@ -433,7 +433,7 @@ class SerenaAgent:
         return not self.serena_config.jetbrains
 
     def _activate_project(self, project: Project) -> None:
-        log.info(f"Activating {project.project_name} at {project.project_root}")
+        log.info(f"{project.project_name} を {project.project_root} でアクティベートしています")
         self._active_project = project
         self._update_active_tools()
 
@@ -443,7 +443,7 @@ class SerenaAgent:
 
         def init_language_server() -> None:
             # start the language server
-            with LogTime("Language server initialization", logger=log):
+            with LogTime("言語サーバーの初期化", logger=log):
                 self.reset_language_server()
                 assert self.language_server is not None
 
@@ -465,10 +465,10 @@ class SerenaAgent:
         """
         project_instance: Project | None = self.serena_config.get_project(project_root_or_name)
         if project_instance is not None:
-            log.info(f"Found registered project '{project_instance.project_name}' at path {project_instance.project_root}")
+            log.info(f"登録済みのプロジェクト '{project_instance.project_name}' がパス {project_instance.project_root} に見つかりました")
         elif autogenerate and os.path.isdir(project_root_or_name):
             project_instance = self.serena_config.add_project_from_path(project_root_or_name)
-            log.info(f"Added new project {project_instance.project_name} for path {project_instance.project_root}")
+            log.info(f"パス {project_instance.project_root} の新しいプロジェクト {project_instance.project_name} を追加しました")
         return project_instance
 
     def activate_project_from_path_or_name(self, project_root_or_name: str) -> Project:
@@ -484,8 +484,8 @@ class SerenaAgent:
         project_instance: Project | None = self.load_project_from_path_or_name(project_root_or_name, autogenerate=True)
         if project_instance is None:
             raise ProjectNotFoundError(
-                f"Project '{project_root_or_name}' not found: Not a valid project name or directory. "
-                f"Existing project names: {self.serena_config.project_names}"
+                f"プロジェクト '{project_root_or_name}' が見つかりません: 有効なプロジェクト名またはディレクトリではありません。"
+                f"既存のプロジェクト名: {self.serena_config.project_names}"
             )
         self._activate_project(project_instance)
         return project_instance
@@ -516,28 +516,28 @@ class SerenaAgent:
         """
         :return: a string overview of the current configuration, including the active and available configuration options
         """
-        result_str = "Current configuration:\n"
-        result_str += f"Serena version: {serena_version()}\n"
-        result_str += f"Loglevel: {self.serena_config.log_level}, trace_lsp_communication={self.serena_config.trace_lsp_communication}\n"
+        result_str = "現在の設定:\n"
+        result_str += f"Serenaバージョン: {serena_version()}\n"
+        result_str += f"ログレベル: {self.serena_config.log_level}, trace_lsp_communication={self.serena_config.trace_lsp_communication}\n"
         if self._active_project is not None:
-            result_str += f"Active project: {self._active_project.project_name}\n"
+            result_str += f"アクティブなプロジェクト: {self._active_project.project_name}\n"
         else:
-            result_str += "No active project\n"
-        result_str += "Available projects:\n" + "\n".join(list(self.serena_config.project_names)) + "\n"
-        result_str += f"Active context: {self._context.name}\n"
+            result_str += "アクティブなプロジェクトはありません\n"
+        result_str += "利用可能なプロジェクト:\n" + "\n".join(list(self.serena_config.project_names)) + "\n"
+        result_str += f"アクティブなコンテキスト: {self._context.name}\n"
 
         # Active modes
         active_mode_names = [mode.name for mode in self.get_active_modes()]
-        result_str += "Active modes: {}\n".format(", ".join(active_mode_names)) + "\n"
+        result_str += "アクティブなモード: {}\n".format(", ".join(active_mode_names)) + "\n"
 
         # Available but not active modes
         all_available_modes = SerenaAgentMode.list_registered_mode_names()
         inactive_modes = [mode for mode in all_available_modes if mode not in active_mode_names]
         if inactive_modes:
-            result_str += "Available but not active modes: {}\n".format(", ".join(inactive_modes)) + "\n"
+            result_str += "利用可能ですがアクティブでないモード: {}\n".format(", ".join(inactive_modes)) + "\n"
 
         # Active tools
-        result_str += "Active tools (after all exclusions from the project, context, and modes):\n"
+        result_str += "アクティブなツール (プロジェクト、コンテキスト、モードからのすべての除外後):\n"
         active_tool_names = self.get_active_tool_names()
         # print the tool names in chunks
         chunk_size = 4
@@ -549,7 +549,7 @@ class SerenaAgent:
         all_tool_names = sorted([tool.get_name_from_cls() for tool in self._all_tools.values()])
         inactive_tool_names = [tool for tool in all_tool_names if tool not in active_tool_names]
         if inactive_tool_names:
-            result_str += "Available but not active tools:\n"
+            result_str += "利用可能ですがアクティブでないツール:\n"
             for i in range(0, len(inactive_tool_names), chunk_size):
                 chunk = inactive_tool_names[i : i + chunk_size]
                 result_str += "  " + ", ".join(chunk) + "\n"
@@ -568,13 +568,13 @@ class SerenaAgent:
             ls_timeout = None
         else:
             if tool_timeout < 10:
-                raise ValueError(f"Tool timeout must be at least 10 seconds, but is {tool_timeout} seconds")
+                raise ValueError(f"ツールタイムアウトは10秒以上である必要がありますが、{tool_timeout}秒です")
             ls_timeout = tool_timeout - 5  # the LS timeout is for a single call, it should be smaller than the tool timeout
 
         # stop the language server if it is running
         if self.is_language_server_running():
             assert self.language_server is not None
-            log.info(f"Stopping the current language server at {self.language_server.repository_root_path} ...")
+            log.info(f"{self.language_server.repository_root_path} の現在の言語サーバーを停止しています...")
             self.language_server.stop()
             self.language_server = None
 
@@ -585,11 +585,11 @@ class SerenaAgent:
             ls_timeout=ls_timeout,
             trace_lsp_communication=self.serena_config.trace_lsp_communication,
         )
-        log.info(f"Starting the language server for {self._active_project.project_name}")
+        log.info(f"{self._active_project.project_name} の言語サーバーを起動しています")
         self.language_server.start()
         if not self.language_server.is_running():
             raise RuntimeError(
-                f"Failed to start the language server for {self._active_project.project_name} at {self._active_project.project_root}"
+                f"{self._active_project.project_name} の言語サーバーを {self._active_project.project_root} で起動できませんでした"
             )
 
     def get_tool(self, tool_class: type[TTool]) -> TTool:
@@ -608,14 +608,14 @@ class SerenaAgent:
         """
         if not hasattr(self, "_is_initialized"):
             return
-        log.info("SerenaAgent is shutting down ...")
+        log.info("SerenaAgentがシャットダウンしています...")
         if self.is_language_server_running():
-            log.info("Stopping the language server ...")
+            log.info("言語サーバーを停止しています...")
             assert self.language_server is not None
             self.language_server.save_cache()
             self.language_server.stop()
         if self._gui_log_viewer:
-            log.info("Stopping the GUI log window ...")
+            log.info("GUIログウィンドウを停止しています...")
             self._gui_log_viewer.stop()
 
     def get_tool_by_name(self, tool_name: str) -> Tool:

@@ -10,14 +10,14 @@ from serena.tools import Tool, ToolMarkerDoesNotRequireActiveProject, ToolMarker
 
 class CheckOnboardingPerformedTool(Tool):
     """
-    Checks whether project onboarding was already performed.
+    プロジェクトのオンボーディングが既に実行されたかどうかを確認します。
     """
 
     def apply(self) -> str:
         """
-        Checks whether project onboarding was already performed.
-        You should always call this tool before beginning to actually work on the project/after activating a project,
-        but after calling the initial instructions tool.
+        プロジェクトのオンボーディングが既に実行されたかどうかを確認します。
+        実際にプロジェクトで作業を始める前/プロジェクトをアクティブ化した後、
+        ただし、初期指示ツールを呼び出した後には、必ずこのツールを呼び出す必要があります。
         """
         from .memory_tools import ListMemoriesTool
 
@@ -25,30 +25,30 @@ class CheckOnboardingPerformedTool(Tool):
         memories = json.loads(list_memories_tool.apply())
         if len(memories) == 0:
             return (
-                "Onboarding not performed yet (no memories available). "
-                + "You should perform onboarding by calling the `onboarding` tool before proceeding with the task."
+                "オンボーディングはまだ実行されていません（利用可能なメモリはありません）。"
+                + "タスクを進める前に `onboarding` ツールを呼び出してオンボーディングを実行する必要があります。"
             )
         else:
-            return f"""The onboarding was already performed, below is the list of available memories.
-            Do not read them immediately, just remember that they exist and that you can read them later, if it is necessary
-            for the current task.
-            Some memories may be based on previous conversations, others may be general for the current project.
-            You should be able to tell which one you need based on the name of the memory.
+            return f"""オンボーディングは既に実行されています。以下は利用可能なメモリのリストです。
+            すぐに読まず、それらが存在することだけを覚えておき、現在のタスクに必要であれば
+            後で読むことができます。
+            一部のメモリは以前の会話に基づいている場合があり、その他は現在のプロジェクトの一般的なものである場合があります。
+            メモリの名前に基づいて、どちらが必要かを判断できるはずです。
             
             {memories}"""
 
 
 class OnboardingTool(Tool):
     """
-    Performs onboarding (identifying the project structure and essential tasks, e.g. for testing or building).
+    オンボーディング（プロジェクト構造と、テストやビルドなどの基本的なタスクの特定）を実行します。
     """
 
     def apply(self) -> str:
         """
-        Call this tool if onboarding was not performed yet.
-        You will call this tool at most once per conversation.
+        オンボーディングがまだ実行されていない場合は、このツールを呼び出してください。
+        このツールは、会話ごとに最大1回呼び出します。
 
-        :return: instructions on how to create the onboarding information
+        :return: オンボーディング情報の作成方法に関する指示
         """
         system = platform.system()
         return self.prompt_factory.create_onboarding_prompt(system=system)
@@ -56,84 +56,82 @@ class OnboardingTool(Tool):
 
 class ThinkAboutCollectedInformationTool(Tool):
     """
-    Thinking tool for pondering the completeness of collected information.
+    収集した情報の完全性について考えるための思考ツール。
     """
 
     def apply(self) -> str:
         """
-        Think about the collected information and whether it is sufficient and relevant.
-        This tool should ALWAYS be called after you have completed a non-trivial sequence of searching steps like
-        find_symbol, find_referencing_symbols, search_files_for_pattern, read_file, etc.
+        収集した情報と、それが十分で関連性があるかどうかを考えます。
+        このツールは、find_symbol、find_referencing_symbols、search_files_for_pattern、read_fileなどの
+        自明でない一連の検索手順を完了した後に、常に呼び出す必要があります。
         """
         return self.prompt_factory.create_think_about_collected_information()
 
 
 class ThinkAboutTaskAdherenceTool(Tool):
     """
-    Thinking tool for determining whether the agent is still on track with the current task.
+    エージェントが現在のタスクを順調に進めているかどうかを判断するための思考ツール。
     """
 
     def apply(self) -> str:
         """
-        Think about the task at hand and whether you are still on track.
-        Especially important if the conversation has been going on for a while and there
-        has been a lot of back and forth.
+        現在のタスクについて考え、まだ順調に進んでいるかどうかを判断します。
+        特に、会話がしばらく続いていて、多くのやり取りがあった場合に重要です。
 
-        This tool should ALWAYS be called before you insert, replace, or delete code.
+        このツールは、コードを挿入、置換、または削除する前に、常に呼び出す必要があります。
         """
         return self.prompt_factory.create_think_about_task_adherence()
 
 
 class ThinkAboutWhetherYouAreDoneTool(Tool):
     """
-    Thinking tool for determining whether the task is truly completed.
+    タスクが本当に完了したかどうかを判断するための思考ツール。
     """
 
     def apply(self) -> str:
         """
-        Whenever you feel that you are done with what the user has asked for, it is important to call this tool.
+        ユーザーが要求したことが完了したと感じたときはいつでも、このツールを呼び出すことが重要です。
         """
         return self.prompt_factory.create_think_about_whether_you_are_done()
 
 
 class SummarizeChangesTool(Tool, ToolMarkerOptional):
     """
-    Provides instructions for summarizing the changes made to the codebase.
+    コードベースに加えられた変更を要約するための指示を提供します。
     """
 
     def apply(self) -> str:
         """
-        Summarize the changes you have made to the codebase.
-        This tool should always be called after you have fully completed any non-trivial coding task,
-        but only after the think_about_whether_you_are_done call.
+        コードベースに加えた変更を要約します。
+        このツールは、自明でないコーディングタスクを完全に完了した後に常に呼び出す必要がありますが、
+        think_about_whether_you_are_doneの呼び出し後にのみ呼び出してください。
         """
         return self.prompt_factory.create_summarize_changes()
 
 
 class PrepareForNewConversationTool(Tool):
     """
-    Provides instructions for preparing for a new conversation (in order to continue with the necessary context).
+    新しい会話の準備（必要なコンテキストで続行するため）の手順を提供します。
     """
 
     def apply(self) -> str:
         """
-        Instructions for preparing for a new conversation. This tool should only be called on explicit user request.
+        新しい会話の準備のための指示。このツールは、ユーザーからの明示的な要求があった場合にのみ呼び出す必要があります。
         """
         return self.prompt_factory.create_prepare_for_new_conversation()
 
 
 class InitialInstructionsTool(Tool, ToolMarkerDoesNotRequireActiveProject, ToolMarkerOptional):
     """
-    Gets the initial instructions for the current project.
-    Should only be used in settings where the system prompt cannot be set,
-    e.g. in clients you have no control over, like Claude Desktop.
+    現在のプロジェクトの初期指示を取得します。
+    システムプロンプトを設定できない設定（例：Claude Desktopのように制御できないクライアント）でのみ使用する必要があります。
     """
 
     def apply(self) -> str:
         """
-        Get the initial instructions for the current coding project.
-        If you haven't received instructions on how to use Serena's tools in the system prompt,
-        you should always call this tool before starting to work (including using any other tool) on any programming task,
-        the only exception being when you are asked to call `activate_project`, which you should then call before.
+        現在のコーディングプロジェクトの初期指示を取得します。
+        システムプロンプトでSerenaのツールの使用方法に関する指示を受け取っていない場合は、
+        プログラミングタスクで作業を開始する前（他のツールを使用する場合を含む）に必ずこのツールを呼び出す必要があります。
+        唯一の例外は、`activate_project`を呼び出すように求められた場合で、その場合は先に呼び出す必要があります。
         """
         return self.agent.create_system_prompt()

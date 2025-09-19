@@ -5,19 +5,19 @@ from serena.tools import Tool
 
 class WriteMemoryTool(Tool):
     """
-    Writes a named memory (for future reference) to Serena's project-specific memory store.
+    名前付きメモリ（将来の参照用）をSerenaのプロジェクト固有のメモリストアに書き込みます。
     """
 
     def apply(self, memory_name: str, content: str, max_answer_chars: int = -1) -> str:
         """
-        Write some information about this project that can be useful for future tasks to a memory in md format.
-        The memory name should be meaningful.
+        このプロジェクトに関する、将来のタスクに役立つ可能性のある情報をmd形式でメモリに書き込みます。
+        メモリ名は意味のあるものにしてください。
         """
         if max_answer_chars == -1:
             max_answer_chars = self.agent.serena_config.default_max_tool_answer_chars
         if len(content) > max_answer_chars:
             raise ValueError(
-                f"Content for {memory_name} is too long. Max length is {max_answer_chars} characters. " + "Please make the content shorter."
+                f"{memory_name} のコンテンツが長すぎます。最大長は {max_answer_chars} 文字です。" + "コンテンツを短くしてください。"
             )
 
         return self.memories_manager.save_memory(memory_name, content)
@@ -25,40 +25,40 @@ class WriteMemoryTool(Tool):
 
 class ReadMemoryTool(Tool):
     """
-    Reads the memory with the given name from Serena's project-specific memory store.
+    指定された名前のメモリをSerenaのプロジェクト固有のメモリストアから読み取ります。
     """
 
     def apply(self, memory_file_name: str, max_answer_chars: int = -1) -> str:
         """
-        Read the content of a memory file. This tool should only be used if the information
-        is relevant to the current task. You can infer whether the information
-        is relevant from the memory file name.
-        You should not read the same memory file multiple times in the same conversation.
+        メモリファイルの内容を読み取ります。このツールは、情報が
+        現在のタスクに関連している場合にのみ使用してください。メモリファイル名から
+        情報が関連しているかどうかを推測できます。
+        同じ会話で同じメモリファイルを複数回読まないでください。
         """
         return self.memories_manager.load_memory(memory_file_name)
 
 
 class ListMemoriesTool(Tool):
     """
-    Lists memories in Serena's project-specific memory store.
+    Serenaのプロジェクト固有のメモリストアにあるメモリを一覧表示します。
     """
 
     def apply(self) -> str:
         """
-        List available memories. Any memory can be read using the `read_memory` tool.
+        利用可能なメモリを一覧表示します。どのメモリも `read_memory` ツールを使用して読み取ることができます。
         """
         return json.dumps(self.memories_manager.list_memories())
 
 
 class DeleteMemoryTool(Tool):
     """
-    Deletes a memory from Serena's project-specific memory store.
+    Serenaのプロジェクト固有のメモリストアからメモリを削除します。
     """
 
     def apply(self, memory_file_name: str) -> str:
         """
-        Delete a memory file. Should only happen if a user asks for it explicitly,
-        for example by saying that the information retrieved from a memory file is no longer correct
-        or no longer relevant for the project.
+        メモリファイルを削除します。ユーザーが明示的に要求した場合にのみ実行してください。
+        たとえば、メモリファイルから取得した情報がもはや正しくない、
+        またはプロジェクトに無関係であるとユーザーが言った場合などです。
         """
         return self.memories_manager.delete_memory(memory_file_name)
